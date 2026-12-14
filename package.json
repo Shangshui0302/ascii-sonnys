@@ -5,8 +5,8 @@
   "type": "module",
   "description": "Local-first high-DPI ASCII art wallpaper & terminal workbench with WebGL 3D ASCII ocean landing.",
   "scripts": {
-    "start": "node server.mjs",
-    "dev": "node server.mjs"
+    "start": "node server/index.mjs",
+    "dev": "node server/index.mjs"
   },
   "engines": {
     "node": ">=18"

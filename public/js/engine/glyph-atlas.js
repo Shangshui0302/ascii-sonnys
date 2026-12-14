@@ -1,7 +1,7 @@
 // Glyph Atlas Builder — Rasterizes system fonts, crisp 5x7 bitmap font, Braille (256), and Quadrant (16)
 // Computes ink density, Alex Harri 6D staggered circle shape vectors, and 4x6 template patches.
 
-import { BITMAP_FONT_5X7, EDGE_GLYPH_SETS } from './presets.js';
+import { BITMAP_FONT_5X7, EDGE_GLYPH_SETS } from '../config/constants.js';
 
 // Alex Harri staggered 6-circle sampling coordinates in normalized [0..1] cell space
 export const STAGGERED_CIRCLES_6 = [
