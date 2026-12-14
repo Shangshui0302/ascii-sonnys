@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFile, spawn } from 'node:child_process';
-import { IMAGE_EXTS, WALLPAPER_DIR } from '../config.mjs';
+import { DEFAULT_WALLPAPER_DIR, IMAGE_EXTS } from '../config.mjs';
 
 export function readBody(req, limitBytes = 80 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
@@ -37,13 +37,13 @@ export function decodeDataUrl(dataUrl) {
   return { mime: match[1], buffer: Buffer.from(match[2], 'base64') };
 }
 
-export function listWallpapers() {
-  if (!fs.existsSync(WALLPAPER_DIR)) return [];
-  const entries = fs.readdirSync(WALLPAPER_DIR, { withFileTypes: true });
+export function listWallpapers(wallpaperDir = DEFAULT_WALLPAPER_DIR) {
+  if (!fs.existsSync(wallpaperDir)) return [];
+  const entries = fs.readdirSync(wallpaperDir, { withFileTypes: true });
   return entries
     .filter((e) => e.isFile() && IMAGE_EXTS.has(path.extname(e.name).toLowerCase()))
     .map((e) => {
-      const full = path.join(WALLPAPER_DIR, e.name);
+      const full = path.join(wallpaperDir, e.name);
       const stat = fs.statSync(full);
       return {
         name: e.name,
@@ -59,20 +59,20 @@ export function listWallpapers() {
     });
 }
 
-export function resolveWallpaperPath(rawName) {
+export function resolveWallpaperPath(rawName, wallpaperDir = DEFAULT_WALLPAPER_DIR) {
   const safe = path.basename(decodeURIComponent(rawName));
-  const full = path.join(WALLPAPER_DIR, safe);
-  if (!full.startsWith(path.resolve(WALLPAPER_DIR) + path.sep) || !fs.existsSync(full)) {
+  const full = path.join(wallpaperDir, safe);
+  if (!full.startsWith(path.resolve(wallpaperDir) + path.sep) || !fs.existsSync(full)) {
     return null;
   }
   return { safe, full };
 }
 
-export function saveWallpaperFile(filename, dataUrl) {
+export function saveWallpaperFile(filename, dataUrl, wallpaperDir = DEFAULT_WALLPAPER_DIR) {
   const { buffer } = decodeDataUrl(dataUrl);
   const name = safeFileName(filename || `sonnyboys-ascii-${Date.now()}.png`, '.png');
-  fs.mkdirSync(WALLPAPER_DIR, { recursive: true });
-  const target = path.join(WALLPAPER_DIR, name);
+  fs.mkdirSync(wallpaperDir, { recursive: true });
+  const target = path.join(wallpaperDir, name);
   fs.writeFileSync(target, buffer);
   return {
     ok: true,

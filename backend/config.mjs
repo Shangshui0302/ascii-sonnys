@@ -6,11 +6,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const ROOT_DIR = path.resolve(__dirname, '..');
-export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-export const WALLPAPER_DIR =
+export const FRONTEND_DIR = path.join(ROOT_DIR, 'frontend');
+export const DEFAULT_WALLPAPER_DIR =
   process.env.WALLPAPER_DIR || path.join(os.homedir(), 'Pictures', 'Wallpapers');
-export const PORT = Number(process.env.PORT || 4173);
-export const HOST = process.env.HOST || '127.0.0.1';
+export const DEFAULT_PORT = Number(process.env.PORT || 4173);
+export const DEFAULT_API_PORT = Number(process.env.API_PORT || 4174);
+export const DEFAULT_WEB_PORT = Number(process.env.WEB_PORT || 5173);
+export const DEFAULT_HOST = process.env.HOST || '127.0.0.1';
+export const DEFAULT_CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+export const DEFAULT_API_ONLY = process.env.API_ONLY === '1' || process.env.API_ONLY === 'true';
 
 export const MIME = {
   '.html': 'text/html; charset=utf-8',

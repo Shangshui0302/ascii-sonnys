@@ -1,12 +1,41 @@
 {
   "name": "ascii-sonnys",
-  "version": "1.0.0",
-  "private": true,
+  "version": "1.1.0",
   "type": "module",
   "description": "Local-first high-DPI ASCII art wallpaper & terminal workbench with WebGL 3D ASCII ocean landing.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Shangshui0302/ascii-sonnys.git"
+  },
+  "homepage": "https://github.com/Shangshui0302/ascii-sonnys#readme",
+  "keywords": [
+    "ascii-art",
+    "wallpaper",
+    "webgl",
+    "web-worker",
+    "neovim",
+    "ansi",
+    "cli",
+    "zero-dependency"
+  ],
+  "bin": {
+    "sonnys": "./bin/sonnys.mjs"
+  },
+  "files": [
+    "bin",
+    "cli",
+    "backend",
+    "frontend",
+    "README.md",
+    "README.zh-CN.md"
+  ],
   "scripts": {
-    "start": "node server/index.mjs",
-    "dev": "node server/index.mjs"
+    "start": "node bin/sonnys.mjs serve",
+    "dev": "node bin/sonnys.mjs dev",
+    "dev:api": "node bin/sonnys.mjs api",
+    "dev:web": "node bin/sonnys.mjs web",
+    "doctor": "node bin/sonnys.mjs doctor"
   },
   "engines": {
     "node": ">=18"

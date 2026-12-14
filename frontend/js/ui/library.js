@@ -1,3 +1,4 @@
+import { apiUrl } from '../config/api.js';
 import { $$, app, els, toast } from '../state/store.js';
 import { scheduleRender } from '../engine/renderer.js';
 
@@ -24,9 +25,12 @@ export function loadImageFromUrl(url, name) {
 
 export async function loadWallpaperLibrary() {
   try {
-    const resp = await fetch('/api/wallpapers');
+    const resp = await fetch(apiUrl('/api/wallpapers'));
     const data = await resp.json();
-    app.wallpapers = data.wallpapers || [];
+    app.wallpapers = (data.wallpapers || []).map((w) => ({
+      ...w,
+      url: apiUrl(w.url),
+    }));
     els.wallCount.textContent = String(app.wallpapers.length);
     els.wallpaperGrid.innerHTML = '';
 

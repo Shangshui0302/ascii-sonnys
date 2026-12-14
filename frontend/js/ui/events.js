@@ -1,3 +1,4 @@
+import { apiUrl } from '../config/api.js';
 import { CHARSETS } from '../config/constants.js';
 import { DEFAULT_CONFIG, STUDIO_PRESETS } from '../config/presets.js';
 import {
@@ -102,7 +103,7 @@ async function exportLoopMp4(stamp) {
   app.draftMode = prevDraft;
 
   try {
-    const resp = await fetch('/api/export-mp4', {
+    const resp = await fetch(apiUrl('/api/export-mp4'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fps, frames }),
@@ -165,7 +166,7 @@ async function saveToWallpapers() {
   const filename = prompt('保存到 ~/Pictures/Wallpapers 的文件名：', `${base}-ascii-${app.config.algorithm}-${res.outW}x${res.outH}.png`);
   if (!filename) return;
   try {
-    const resp = await fetch('/api/save-wallpaper', {
+    const resp = await fetch(apiUrl('/api/save-wallpaper'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ filename, dataUrl: els.canvasOutput.toDataURL('image/png') }),
@@ -183,7 +184,7 @@ async function previewViaAwww() {
   toast('正在通过 awww 应用桌面预览...', 'info', 2000);
   await ensureFullResolutionRender();
   try {
-    const resp = await fetch('/api/preview-awww', {
+    const resp = await fetch(apiUrl('/api/preview-awww'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ dataUrl: els.canvasOutput.toDataURL('image/png') }),
