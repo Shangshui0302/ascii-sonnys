@@ -1,11 +1,11 @@
-# ASCII FORGE
+# ASCII SONNYS
 
 零依赖本地 ASCII 艺术壁纸与终端字符画工作台，面向高分原生像素壁纸（如 2560×1600 1:1 对齐）与 Neovim `snacks.dashboard` 透明真彩导出。
 
 ## 启动方式
 
 ```bash
-cd ~/Projects/ascii-forge
+cd ~/Projects/ascii-sonnys
 node server.mjs
 # 或 npm start
 # 浏览器打开 http://127.0.0.1:4173/

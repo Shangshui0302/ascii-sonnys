@@ -1,4 +1,4 @@
-// ASCII Forge — Ultra-Fast 2-Pass WebGL Oblique Aerial ASCII Ocean Shader
+// ASCII Sonnys — Ultra-Fast 2-Pass WebGL Oblique Aerial ASCII Ocean Shader
 // Pass 1 renders ocean physics ONCE per ASCII cell into a tiny FBO texture (~200x fewer pixels!).
 // Pass 2 rasterizes crisp high-density ASCII glyphs + hardware-filtered moderate bloom at native res.
 // Zero mouse interactivity, oblique 3/4 aerial camera angle, tuned for both Dark (#000) & Light (#fff).

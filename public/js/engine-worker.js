@@ -1,4 +1,4 @@
-// ASCII Forge — High-Performance Dedicated Web Worker Rendering Engine
+// ASCII Sonnys — High-Performance Dedicated Web Worker Rendering Engine
 // Implements: 6D Shape-Vector (Alex Harri), Sobel/DoG Edge-Aware (Acerola),
 // Luminance+Dither (Floyd-Steinberg/Atkinson/Bayer4/Bayer8/IGN), 4x6 Patch Template,
 // 2x4 Braille Sub-Pixel Matrix, Optimal Dual-Color Quadrant Mosaic, Structure-Tensor Flow Field,

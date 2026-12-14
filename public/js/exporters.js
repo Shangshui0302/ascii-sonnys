@@ -1,4 +1,4 @@
-// ASCII Forge — Multi-format Exporters (PNG, WebP, SVG, ANSI TrueColor for Neovim, Plain Text, HTML, JSON)
+// ASCII Sonnys — Multi-format Exporters (PNG, WebP, SVG, ANSI TrueColor for Neovim, Plain Text, HTML, JSON)
 
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -150,7 +150,7 @@ export function exportStandaloneHtml(grid, chars, config) {
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<title>ASCII Forge Export</title>
+<title>ASCII Sonnys Export</title>
 <style>
   html,body{margin:0;padding:0;background:${pageBg};display:grid;place-items:center;min-height:100vh;overflow:auto;}
   pre{margin:0;font-family:${fontFamily};font-size:10px;line-height:1.0;letter-spacing:0;white-space:pre;}

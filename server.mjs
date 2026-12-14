@@ -113,7 +113,7 @@ async function handleApi(req, res, urlObj) {
 
   if (req.method === 'GET' && pathname === '/api/info') {
     return sendJson(res, 200, {
-      name: 'ASCII Forge',
+      name: 'ASCII Sonnys',
       wallpaperDir: WALLPAPER_DIR,
       defaultWallpaper: 'sonnyboys_bluesky.jpg',
       nativeResolution: { width: 2560, height: 1600 },
@@ -168,7 +168,7 @@ async function handleApi(req, res, urlObj) {
       const raw = await readBody(req);
       const body = JSON.parse(raw.toString('utf-8'));
       const { buffer } = decodeDataUrl(body.dataUrl);
-      const tmpPath = path.join(os.tmpdir(), 'ascii-forge-preview.png');
+      const tmpPath = path.join(os.tmpdir(), 'ascii-sonnys-preview.png');
       fs.writeFileSync(tmpPath, buffer);
       await runCommand('awww', ['img', tmpPath, '--transition-type', 'fade', '--transition-duration', '0.6']);
       return sendJson(res, 200, { ok: true, path: tmpPath });
@@ -185,7 +185,7 @@ async function handleApi(req, res, urlObj) {
       const frames = Array.isArray(body.frames) ? body.frames : [];
       if (!frames.length) throw new Error('No frames provided');
 
-      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ascii-forge-mp4-'));
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ascii-sonnys-mp4-'));
       for (let i = 0; i < frames.length; i++) {
         const { buffer } = decodeDataUrl(frames[i]);
         fs.writeFileSync(path.join(tmpDir, `frame_${String(i).padStart(5, '0')}.png`), buffer);
@@ -217,7 +217,7 @@ async function handleApi(req, res, urlObj) {
       res.writeHead(200, {
         'Content-Type': 'video/mp4',
         'Content-Length': mp4.length,
-        'Content-Disposition': 'attachment; filename="ascii-forge-loop.mp4"',
+        'Content-Disposition': 'attachment; filename="ascii-sonnys-loop.mp4"',
       });
       res.end(mp4);
       return;
@@ -260,6 +260,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`ASCII Forge running at http://${HOST}:${PORT}`);
+  console.log(`ASCII Sonnys running at http://${HOST}:${PORT}`);
   console.log(`Wallpaper library: ${WALLPAPER_DIR}`);
 });

@@ -20,8 +20,8 @@ import {
 } from './exporters.js';
 import { AsciiOceanBackground } from './ocean-bg.js';
 
-const USER_PRESETS_KEY = 'ascii-forge-user-presets-v3';
-const UI_THEME_KEY = 'ascii-forge-ui-theme-v3';
+const USER_PRESETS_KEY = 'ascii-sonnys-user-presets-v3';
+const UI_THEME_KEY = 'ascii-sonnys-ui-theme-v3';
 const BRAILLE_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -179,12 +179,12 @@ function renderTextPosterToDataUrl(rawText, isLight = false) {
   ctx.fillStyle = isLight ? '#ffffff' : '#000000';
   ctx.fillRect(0, 0, W, H);
 
-  const lines = String(rawText || 'ASCII FORGE')
+  const lines = String(rawText || 'ASCII SONNYS')
     .replace(/\r/g, '')
     .split('\n')
     .map((s) => s.trimEnd())
     .filter((s, i, arr) => s.length > 0 || (i > 0 && i < arr.length - 1));
-  const safeLines = lines.length ? lines.slice(0, 14) : ['ASCII FORGE'];
+  const safeLines = lines.length ? lines.slice(0, 14) : ['ASCII SONNYS'];
 
   const maxLineLen = Math.max(...safeLines.map((l) => l.length), 6);
   const baseFontSize = Math.round(

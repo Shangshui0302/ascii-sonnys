@@ -1,4 +1,4 @@
-// ASCII Forge — Universal Presets, Character Sets, Palettes, Fonts & Resolution Matrix
+// ASCII Sonnys — Universal Presets, Character Sets, Palettes, Fonts & Resolution Matrix
 
 export const CHARSETS = {
   asciiFull: {
@@ -55,7 +55,7 @@ export const CHARSETS = {
   },
   editorialWords: {
     label: '自定义排印词串',
-    chars: ' .·ASCIIFORGESTUDIO',
+    chars: ' .·ASCIISONNYSSTUDIO',
   },
 };
 
