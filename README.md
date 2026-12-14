@@ -4,9 +4,13 @@
    ≈░▒  A S C I I   S O N N Y S  ▒░≈
 ```
 
-### 零依赖本地高分 ASCII 艺术壁纸与终端字符画工作台
+### Zero-Dependency Local High-DPI ASCII Art Wallpaper & Terminal Workbench
 
-*面向 2560×1600 1:1 原生像素壁纸与 Neovim `snacks.dashboard` 透明真彩导出，内置 WebGL 3D 动态海浪首页与 7 种独立 Web Worker 图形学引擎。*
+*Built for native 2560×1600 1:1 pixel wallpapers and transparent true-color Neovim `snacks.dashboard` exports, featuring a 2-pass WebGL 3D ASCII ocean landing page and 7 graphics engines running in a dedicated Module Web Worker.*
+
+<p>
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
 <p>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-111111?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 18" />
@@ -18,12 +22,12 @@
 </p>
 
 <p>
-  <a href="#-产品预览">产品预览</a> •
-  <a href="#-核心特性">核心特性</a> •
-  <a href="#-快速开始">快速开始</a> •
-  <a href="#-7-种渲染引擎">渲染引擎</a> •
-  <a href="#-快捷键">快捷键</a> •
-  <a href="#-目录结构">目录结构</a>
+  <a href="#-preview">Preview</a> •
+  <a href="#-highlights">Highlights</a> •
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-rendering-engines">Engines</a> •
+  <a href="#-keyboard-shortcuts">Shortcuts</a> •
+  <a href="#-project-structure">Structure</a>
 </p>
 
 <br />
@@ -38,137 +42,138 @@
 
 ---
 
-## ✨ 产品预览
+## ✨ Preview
 
-支持纯黑 / 纯白双主题无缝切换，首页采用 **2-Pass WebGL 3/4 俯瞰高密 ASCII 动态海浪**与居中毛玻璃文件选择器，拖放图片、`.txt` 文本或 `.json` 配方即可直达工作台。
+Seamlessly switches between pure-black dark mode and pure-white light mode. The landing view renders a **2-pass WebGL 3/4 overhead high-density ASCII ocean** with a centered glassmorphic file picker — drop any image, `.txt` / `.md` file, or `.json` recipe to jump straight into the studio.
 
-| 极简动态首页（深色 · 宝蓝白沫） | 极简动态首页（浅色 · 克莱因蓝） |
+| Minimalist Landing (Dark · Cobalt & Foam) | Minimalist Landing (Light · Klein Blue) |
 | :---: | :---: |
 | ![Landing Dark](docs/assets/landing-dark.png) | ![Landing Light](docs/assets/landing-light.png) |
 
-| 专业工作台（Dark Mode） | 专业工作台（Light Mode） |
+| Workbench Studio (Dark Mode) | Workbench Studio (Light Mode) |
 | :---: | :---: |
 | ![Studio Dark](docs/assets/studio-dark.png) | ![Studio Light](docs/assets/studio-light.png) |
 
 ---
 
-## 🎯 核心特性
+## 🎯 Highlights
 
-- **零依赖 · 零构建**：服务端仅使用 Node.js 原生 `http`/`fs`/`child_process`，前端全部采用浏览器原生 ES Modules + Module Web Worker，克隆即运行。
-- **7 种图形学渲染引擎**：独立 Web Worker 离屏并行计算，支持 2560×1600 原生 1:1 像素渲染与半分辨率极速预览模式。
-- **12 套内置预设 & 8 轨管线检查器**：覆盖 **引擎与字符、画布与网格、色彩与背景、影调预处理、智能分区（平坦区净化 + 色相吸管 + 可拖动 ROI 焦区保护）、后期特效（Bloom / RGB 色散 / 扫描线 / 蓝图网格 / 暗角 / 颗粒）、微动态引擎、全格式导出**。
-- **桌面与终端完整闭环**：
-  - 支持导出 **1:1 PNG / WebP / SVG / 透明真彩 ANSI `.txt` / 纯文本 / 独立 HTML / 无缝循环 MP4 / JSON 配方**。
-  - 支持一键保存到本地壁纸库（默认 `~/Pictures/Wallpapers`）与通过 `awww` 实时预览到桌面。
-  - 内置 `64×23` 透明真彩盲文预设，开箱适配 Neovim `snacks.dashboard`。
+- **Zero Dependencies & Zero Build Step**: Powered strictly by Node.js built-in modules (`http`, `fs`, `child_process`) on the server and native browser ES Modules + Module Web Worker on the client. Clone and run instantly.
+- **7 Graphics Rendering Engines**: Offloaded to a dedicated Module Web Worker for smooth interaction, supporting native 1:1 2560×1600 pixel rendering and half-resolution fast draft previews.
+- **12 Studio Presets & 8-Rail Inspector Pipeline**: Full control over **Engine & Characters, Canvas & Grid, Color & Background, Tone Preprocessing, Smart Regions (flat-region cleanup + canvas hue eyedropper + draggable ROI focal protection), Post-FX (Bloom / RGB Split / Scanlines / Blueprint Grid / Vignette / Grain), Motion Engine, and Multi-Format Export**.
+- **End-to-End Desktop & Terminal Workflow**:
+  - Export **1:1 PNG / WebP / SVG / Transparent True-Color ANSI `.txt` / Plain Text / Standalone HTML / Seamless Loop MP4 / JSON Recipe**.
+  - One-click save to your local wallpaper library (default `~/Pictures/Wallpapers`) and instant live desktop preview via `awww`.
+  - Built-in `64×23` transparent true-color Braille preset ready for Neovim `snacks.dashboard`.
 
 ---
 
-## 🚀 快速开始
+## 🚀 Quick Start
 
-### 环境要求
+### Requirements
 
-- **Node.js `>= 18`**（必需，零 `npm install`）
-- **可选外部工具**：
-  - `ffmpeg`：用于将微动态渲染帧封装为无缝循环 `.mp4`
-  - `awww`：用于 Wayland 桌面一键实时壁纸预览
+- **Node.js `>= 18`** (required, no `npm install` needed)
+- **Optional CLI tools**:
+  - `ffmpeg`: encodes animated ASCII frames into seamless looping `.mp4` videos
+  - `awww`: applies live wallpaper previews on Wayland desktops
 
-### 启动服务
+### Run Locally
 
 ```bash
 git clone https://github.com/Shangshui0302/ascii-sonnys.git ascii-sonnys
 cd ascii-sonnys
 npm start
-# 或直接运行：
+# or directly:
 node server/index.mjs
 ```
 
-启动后在浏览器访问：**`http://127.0.0.1:4173/`**
+Open **`http://127.0.0.1:4173/`** in your browser.
 
 > [!TIP]
-> 支持通过 URL 参数直接指定主题与视图：
-> - `http://127.0.0.1:4173/?theme=light` — 浅色首页
-> - `http://127.0.0.1:4173/#studio` — 直达工作台
+> Direct URL parameters are supported:
+> - `http://127.0.0.1:4173/?theme=light` — Light-mode landing page
+> - `http://127.0.0.1:4173/#studio` — Jump directly into the workbench
 
-### 环境变量
+### Environment Variables
 
-| 变量名 | 默认值 | 说明 |
+| Variable | Default | Description |
 | :--- | :--- | :--- |
-| `PORT` | `4173` | HTTP 服务监听端口 |
-| `HOST` | `127.0.0.1` | HTTP 服务绑定地址 |
-| `WALLPAPER_DIR` | `~/Pictures/Wallpapers` | 本地壁纸库读写目录 |
+| `PORT` | `4173` | HTTP server listening port |
+| `HOST` | `127.0.0.1` | HTTP server bind address |
+| `WALLPAPER_DIR` | `~/Pictures/Wallpapers` | Local wallpaper library directory |
 
 ---
 
-## 🧠 7 种渲染引擎
+## 🧠 Rendering Engines
 
-所有算法均在 `public/js/engine/worker/` 独立 Module Web Worker 中执行，不阻塞主线程交互：
+All 7 engines execute inside `public/js/engine/worker/` as native ES modules so the UI remains responsive:
 
-| 引擎 ID | 代号 | 算法原理 | 适用场景 |
+| Engine ID | Code | Algorithm | Best For |
 | :--- | :---: | :--- | :--- |
-| `shape6d` | `VEC-6D` | Alex Harri 6D 形状向量 + 10D 外圈方向对比锐化 | 插画、建筑、高细节壁纸（默认推荐） |
-| `sobel` | `SOBEL` | Acerola Sobel 梯度直方图边缘方向替换 | 几何线条、工程蓝图、硬边线稿 |
-| `luminance` | `DITHER` | 明度阶梯 + Floyd-Steinberg / Atkinson / Bayer 4×4 & 8×8 / IGN 抖动 | 复古印刷、半调网点、CRT 终端 |
-| `template` | `PATCH` | 4×6 亚像素字形位图 MSE 模板匹配 | 配合内置 5×7 点阵字实现 1:1 硬边像素风 |
-| `braille` | `BRAILLE` | 2×4 Unicode 盲文点阵（每格 8 子像素 + 自适应阈值） | 超高剪影精度、小主体、Neovim 透明终端 |
-| `quadrant` | `QUAD` | 2×2 象限块最优双色分区求解 | 低多边形双色像素马赛克 |
-| `flow` | `FLOW` | 结构张量切线流场（支持锁定强边缘的微风动画） | 纹理流动感海报、循环动态壁纸 |
+| `shape6d` | `VEC-6D` | Alex Harri 6D shape vectors + 10D directional external contrast sharpening | Illustrations, architecture, high-DPI wallpapers (default) |
+| `sobel` | `SOBEL` | Acerola Sobel gradient orientation histogram edge glyph replacement | Geometric silhouettes, blueprints, crisp line art |
+| `luminance` | `DITHER` | Luminance ramp + Floyd-Steinberg / Atkinson / Bayer 4×4 & 8×8 / IGN dithering | Retro prints, halftone posters, CRT monitors |
+| `template` | `PATCH` | 4×6 sub-pixel glyph bitmap MSE template matching | Crisp 1:1 hard-edge pixel typography (with built-in 5×7 bitmap font) |
+| `braille` | `BRAILLE` | 2×4 Unicode Braille matrix (8 sub-pixels per cell + adaptive thresholding) | Fine silhouettes, small subjects, transparent Neovim dashboards |
+| `quadrant` | `QUAD` | 2×2 optimal dual-color quadrant partition solver | Clean low-poly dual-color pixel mosaics |
+| `flow` | `FLOW` | Structure-tensor tangent flow field with edge-locked motion breeze | Living textured posters and looping ambient wallpapers |
 
 ---
 
-## ⌨️ 快捷键
+## ⌨️ Keyboard Shortcuts
 
-在工作台视图（`#studio`）下支持以下键盘快捷操作：
+Available inside the Workbench view (`#studio`):
 
-| 快捷键 | 功能 | 快捷键 | 功能 |
+| Shortcut | Action | Shortcut | Action |
 | :---: | :--- | :---: | :--- |
-| `B` | 开关原图 / ASCII 对比卷帘 | `0` / `1` | 适应画布 / 1:1 原生像素检视 |
-| `R` | 显示 / 拖动 ROI 焦区保护环 | `Space` | 播放 / 暂停微动态引擎 |
-| `I` | 开启画布吸色器（平坦区色相） | `Tab` | 切换专注画布模式（Zen Mode） |
-| `Ctrl+Z` / `Ctrl+Y` | 撤销 / 重做（最多 50 步历史） | `Esc` | 退出吸色器模式 |
+| `B` | Toggle Original / ASCII split curtain | `0` / `1` | Fit to canvas / 1:1 native pixel view |
+| `R` | Show / drag ROI focal protection ring | `Space` | Play / pause motion engine |
+| `I` | Toggle canvas hue eyedropper | `Tab` | Toggle Zen Mode (distraction-free canvas) |
+| `Ctrl+Z` / `Ctrl+Y` | Undo / Redo (up to 50 steps) | `Esc` | Exit eyedropper mode |
 
 ---
 
-## 🔌 本地 API 接口
+## 🔌 Local API Reference
 
-| 方法 | 路径 | 说明 |
+| Method | Endpoint | Description |
 | :---: | :--- | :--- |
-| `GET` | `/api/info` | 获取应用信息、壁纸库目录与默认原生分辨率 |
-| `GET` | `/api/wallpapers` | 列出 `WALLPAPER_DIR` 中的可用图片 |
-| `GET` | `/api/wallpaper/:name` | 读取本地壁纸库中的指定图片 |
-| `POST` | `/api/save-wallpaper` | 将渲染结果（Base64 DataURL）保存至 `WALLPAPER_DIR` |
-| `POST` | `/api/preview-awww` | 写入临时图并调用 `awww` 实时切换桌面壁纸 |
-| `POST` | `/api/export-mp4` | 接收帧序列并调用 `ffmpeg` 封装 `libx264` 循环 MP4 |
+| `GET` | `/api/info` | Returns app metadata, wallpaper directory, and native resolution |
+| `GET` | `/api/wallpapers` | Lists image files available in `WALLPAPER_DIR` |
+| `GET` | `/api/wallpaper/:name` | Streams a wallpaper image from `WALLPAPER_DIR` |
+| `POST` | `/api/save-wallpaper` | Saves a rendered Base64 DataURL image into `WALLPAPER_DIR` |
+| `POST` | `/api/preview-awww` | Writes a temporary PNG and previews it via `awww` |
+| `POST` | `/api/export-mp4` | Encodes submitted PNG frames into a looping `libx264` MP4 via `ffmpeg` |
 
 ---
 
-## 📁 目录结构
+## 📁 Project Structure
 
 ```text
 .
-├── package.json                # 项目元信息与启动脚本（零依赖）
-├── README.md                   # 项目文档
+├── package.json                # Project metadata & scripts (zero dependencies)
+├── README.md                   # English documentation
+├── README.zh-CN.md             # Simplified Chinese documentation
 ├── docs/
-│   └── assets/                 # README 产品配图（深/浅色首页与工作台）
-├── server/                     # 零依赖 Node.js ESM 服务端
-│   ├── index.mjs               # HTTP 服务入口与路由分发
-│   ├── config.mjs              # 端口、路径、MIME 与媒体扩展名配置
-│   ├── api.mjs                 # /api/* 接口路由
-│   ├── static.mjs              # public/ 静态资源服务
+│   └── assets/                 # Product screenshots (dark & light landing/studio)
+├── server/                     # Zero-dependency Node.js ESM server
+│   ├── index.mjs               # HTTP server bootstrap & route dispatch
+│   ├── config.mjs              # Port, paths, MIME types & image extensions
+│   ├── api.mjs                 # /api/* route handlers
+│   ├── static.mjs              # Static file server for public/
 │   └── services/
-│       └── media.mjs           # 壁纸读写、DataURL 解析、awww 与 ffmpeg 封装
-└── public/                     # 原生 ES Module 前端（零构建步骤）
-    ├── index.html              # 应用页面骨架
-    ├── styles/                 # 模块化样式表
-    │   ├── tokens.css          # 主题变量、基础重置与毛玻璃原语
-    │   ├── landing.css         # 极简动态首页样式
-    │   └── studio.css          # 工作台布局、检查器与浮层样式
+│       └── media.mjs           # Wallpaper I/O, DataURL decoding, awww & ffmpeg wrappers
+└── public/                     # Native ES Module frontend (zero build step)
+    ├── index.html              # Application shell
+    ├── styles/                 # Modular stylesheets
+    │   ├── tokens.css          # Theme tokens, resets & glassmorphic primitives
+    │   ├── landing.css         # Minimalist landing view styles
+    │   └── studio.css          # Workbench layout, inspector & overlays
     └── js/
-        ├── app.js              # 前端启动入口
-        ├── config/             # constants.js（常量/点阵字）与 presets.js（12 套预设）
-        ├── state/              # store.js（全局状态、DOM 注册表与历史栈）
-        ├── landing/            # ocean-bg.js（WebGL 海浪）与 text-poster.js（文本海报）
-        ├── engine/             # glyph-atlas.js、renderer.js 与 worker/（Module Worker）
-        ├── ui/                 # router、viewport、controls、styles-panel、library、events
-        └── export/             # exporters.js（TXT / ANSI / SVG / HTML 导出器）
+        ├── app.js              # Frontend entry point
+        ├── config/             # constants.js (charsets/palettes/5x7 font) & presets.js
+        ├── state/              # store.js (global state, DOM registry & undo history)
+        ├── landing/            # ocean-bg.js (WebGL ocean) & text-poster.js
+        ├── engine/             # glyph-atlas.js, renderer.js & worker/ (Module Worker)
+        ├── ui/                 # router, viewport, controls, styles-panel, library, events
+        └── export/             # exporters.js (TXT / ANSI / SVG / HTML exporters)
 ```
