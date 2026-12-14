@@ -1,31 +1,174 @@
-# ASCII SONNYS
+<div align="center">
 
-零依赖本地 ASCII 艺术壁纸与终端字符画工作台，面向高分原生像素壁纸（如 2560×1600 1:1 对齐）与 Neovim `snacks.dashboard` 透明真彩导出。
-
-## 启动方式
-
-```bash
-cd ~/Projects/ascii-sonnys
-node server.mjs
-# 或 npm start
-# 浏览器打开 http://127.0.0.1:4173/
+```text
+   ≈░▒  A S C I I   S O N N Y S  ▒░≈
 ```
 
-可选环境变量：
-- `PORT=4173`（默认端口）
-- `HOST=127.0.0.1`
-- `WALLPAPER_DIR=~/Pictures/Wallpapers`（本地壁纸库目录）
+### 零依赖本地高分 ASCII 艺术壁纸与终端字符画工作台
 
-## 主要特性
+*面向 2560×1600 1:1 原生像素壁纸与 Neovim `snacks.dashboard` 透明真彩导出，内置 WebGL 3D 动态海浪首页与 7 种独立 Web Worker 图形学引擎。*
 
-- **极简动态首页**：纯黑/纯白底上的 2-Pass WebGL 3/4 俯瞰高密 ASCII 动态海浪（深色宝蓝/白沫发光，浅色克莱因蓝 + 反相暗墨晕影）与居中动态毛玻璃文件选择器，支持拖拽/点击/粘贴图片、`.txt` 文本与 `.json` 配方。
-- **7 种图形学渲染引擎**（独立 Web Worker 执行）：
-  1. `shape6d` — Alex Harri 6D 形状向量 + 10D 外圈边缘对比锐化
-  2. `sobel` — Acerola Sobel 梯度直方图边缘方向替换
-  3. `luminance` — 亮度阶梯 + Floyd-Steinberg / Atkinson / Bayer 4×4 / Bayer 8×8 / IGN 抖动
-  4. `template` — 4×6 亚像素字形模板匹配
-  5. `braille` — 2×4 Unicode 盲文子像素矩阵
-  6. `quadrant` — 2×2 双色象限最优马赛克
-  7. `flow` — 结构张量流场（支持锁定强边缘的微风动画）
-- **通用 12 套预设 & 8 轨管线检查器**：引擎与字符、画布与网格、色彩与背景、影调预处理、智能分区（平坦区净化 + 画布色相吸管 + 可拖动 ROI 焦区保护）、后期特效（Bloom / RGB 色散 / 扫描线 / 蓝图网格 / 暗角 / 颗粒）、微动态引擎、全格式导出与代码预览。
-- **桌面与终端闭环**：支持 1:1 PNG / WebP / SVG / 透明真彩 ANSI `.txt` / 纯文本 / 独立 HTML / `ffmpeg` 无缝循环 MP4 / JSON 配方，并支持一键存入 `~/Pictures/Wallpapers` 与 `awww` 桌面临时预览。
+<p>
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D18-111111?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 18" />
+  <img src="https://img.shields.io/badge/Dependencies-0%20Zero-0047AB?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/Frontend-Native%20ESM%20%2B%20WebGL-111111?style=flat-square&logo=webgl&logoColor=white" alt="Native ESM + WebGL" />
+  <img src="https://img.shields.io/badge/Compute-Module%20Web%20Worker-0047AB?style=flat-square" alt="Module Web Worker" />
+  <img src="https://img.shields.io/badge/Engines-7%20Algorithms-111111?style=flat-square" alt="7 Algorithms" />
+  <img src="https://img.shields.io/badge/Export-PNG%20%7C%20WebP%20%7C%20SVG%20%7C%20ANSI%20%7C%20MP4-0047AB?style=flat-square" alt="Export Formats" />
+</p>
+
+<p>
+  <a href="#-产品预览">产品预览</a> •
+  <a href="#-核心特性">核心特性</a> •
+  <a href="#-快速开始">快速开始</a> •
+  <a href="#-7-种渲染引擎">渲染引擎</a> •
+  <a href="#-快捷键">快捷键</a> •
+  <a href="#-目录结构">目录结构</a>
+</p>
+
+<br />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/studio-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/studio-light.png" />
+  <img src="docs/assets/studio-dark.png" alt="ASCII Sonnys Workbench Studio" width="100%" />
+</picture>
+
+</div>
+
+---
+
+## ✨ 产品预览
+
+支持纯黑 / 纯白双主题无缝切换，首页采用 **2-Pass WebGL 3/4 俯瞰高密 ASCII 动态海浪**与居中毛玻璃文件选择器，拖放图片、`.txt` 文本或 `.json` 配方即可直达工作台。
+
+| 极简动态首页（深色 · 宝蓝白沫） | 极简动态首页（浅色 · 克莱因蓝） |
+| :---: | :---: |
+| ![Landing Dark](docs/assets/landing-dark.png) | ![Landing Light](docs/assets/landing-light.png) |
+
+| 专业工作台（Dark Mode） | 专业工作台（Light Mode） |
+| :---: | :---: |
+| ![Studio Dark](docs/assets/studio-dark.png) | ![Studio Light](docs/assets/studio-light.png) |
+
+---
+
+## 🎯 核心特性
+
+- **零依赖 · 零构建**：服务端仅使用 Node.js 原生 `http`/`fs`/`child_process`，前端全部采用浏览器原生 ES Modules + Module Web Worker，克隆即运行。
+- **7 种图形学渲染引擎**：独立 Web Worker 离屏并行计算，支持 2560×1600 原生 1:1 像素渲染与半分辨率极速预览模式。
+- **12 套内置预设 & 8 轨管线检查器**：覆盖 **引擎与字符、画布与网格、色彩与背景、影调预处理、智能分区（平坦区净化 + 色相吸管 + 可拖动 ROI 焦区保护）、后期特效（Bloom / RGB 色散 / 扫描线 / 蓝图网格 / 暗角 / 颗粒）、微动态引擎、全格式导出**。
+- **桌面与终端完整闭环**：
+  - 支持导出 **1:1 PNG / WebP / SVG / 透明真彩 ANSI `.txt` / 纯文本 / 独立 HTML / 无缝循环 MP4 / JSON 配方**。
+  - 支持一键保存到本地壁纸库（默认 `~/Pictures/Wallpapers`）与通过 `awww` 实时预览到桌面。
+  - 内置 `64×23` 透明真彩盲文预设，开箱适配 Neovim `snacks.dashboard`。
+
+---
+
+## 🚀 快速开始
+
+### 环境要求
+
+- **Node.js `>= 18`**（必需，零 `npm install`）
+- **可选外部工具**：
+  - `ffmpeg`：用于将微动态渲染帧封装为无缝循环 `.mp4`
+  - `awww`：用于 Wayland 桌面一键实时壁纸预览
+
+### 启动服务
+
+```bash
+git clone https://github.com/Shangshui0302/ascii-sonnys.git ascii-sonnys
+cd ascii-sonnys
+npm start
+# 或直接运行：
+node server/index.mjs
+```
+
+启动后在浏览器访问：**`http://127.0.0.1:4173/`**
+
+> [!TIP]
+> 支持通过 URL 参数直接指定主题与视图：
+> - `http://127.0.0.1:4173/?theme=light` — 浅色首页
+> - `http://127.0.0.1:4173/#studio` — 直达工作台
+
+### 环境变量
+
+| 变量名 | 默认值 | 说明 |
+| :--- | :--- | :--- |
+| `PORT` | `4173` | HTTP 服务监听端口 |
+| `HOST` | `127.0.0.1` | HTTP 服务绑定地址 |
+| `WALLPAPER_DIR` | `~/Pictures/Wallpapers` | 本地壁纸库读写目录 |
+
+---
+
+## 🧠 7 种渲染引擎
+
+所有算法均在 `public/js/engine/worker/` 独立 Module Web Worker 中执行，不阻塞主线程交互：
+
+| 引擎 ID | 代号 | 算法原理 | 适用场景 |
+| :--- | :---: | :--- | :--- |
+| `shape6d` | `VEC-6D` | Alex Harri 6D 形状向量 + 10D 外圈方向对比锐化 | 插画、建筑、高细节壁纸（默认推荐） |
+| `sobel` | `SOBEL` | Acerola Sobel 梯度直方图边缘方向替换 | 几何线条、工程蓝图、硬边线稿 |
+| `luminance` | `DITHER` | 明度阶梯 + Floyd-Steinberg / Atkinson / Bayer 4×4 & 8×8 / IGN 抖动 | 复古印刷、半调网点、CRT 终端 |
+| `template` | `PATCH` | 4×6 亚像素字形位图 MSE 模板匹配 | 配合内置 5×7 点阵字实现 1:1 硬边像素风 |
+| `braille` | `BRAILLE` | 2×4 Unicode 盲文点阵（每格 8 子像素 + 自适应阈值） | 超高剪影精度、小主体、Neovim 透明终端 |
+| `quadrant` | `QUAD` | 2×2 象限块最优双色分区求解 | 低多边形双色像素马赛克 |
+| `flow` | `FLOW` | 结构张量切线流场（支持锁定强边缘的微风动画） | 纹理流动感海报、循环动态壁纸 |
+
+---
+
+## ⌨️ 快捷键
+
+在工作台视图（`#studio`）下支持以下键盘快捷操作：
+
+| 快捷键 | 功能 | 快捷键 | 功能 |
+| :---: | :--- | :---: | :--- |
+| `B` | 开关原图 / ASCII 对比卷帘 | `0` / `1` | 适应画布 / 1:1 原生像素检视 |
+| `R` | 显示 / 拖动 ROI 焦区保护环 | `Space` | 播放 / 暂停微动态引擎 |
+| `I` | 开启画布吸色器（平坦区色相） | `Tab` | 切换专注画布模式（Zen Mode） |
+| `Ctrl+Z` / `Ctrl+Y` | 撤销 / 重做（最多 50 步历史） | `Esc` | 退出吸色器模式 |
+
+---
+
+## 🔌 本地 API 接口
+
+| 方法 | 路径 | 说明 |
+| :---: | :--- | :--- |
+| `GET` | `/api/info` | 获取应用信息、壁纸库目录与默认原生分辨率 |
+| `GET` | `/api/wallpapers` | 列出 `WALLPAPER_DIR` 中的可用图片 |
+| `GET` | `/api/wallpaper/:name` | 读取本地壁纸库中的指定图片 |
+| `POST` | `/api/save-wallpaper` | 将渲染结果（Base64 DataURL）保存至 `WALLPAPER_DIR` |
+| `POST` | `/api/preview-awww` | 写入临时图并调用 `awww` 实时切换桌面壁纸 |
+| `POST` | `/api/export-mp4` | 接收帧序列并调用 `ffmpeg` 封装 `libx264` 循环 MP4 |
+
+---
+
+## 📁 目录结构
+
+```text
+.
+├── package.json                # 项目元信息与启动脚本（零依赖）
+├── README.md                   # 项目文档
+├── docs/
+│   └── assets/                 # README 产品配图（深/浅色首页与工作台）
+├── server/                     # 零依赖 Node.js ESM 服务端
+│   ├── index.mjs               # HTTP 服务入口与路由分发
+│   ├── config.mjs              # 端口、路径、MIME 与媒体扩展名配置
+│   ├── api.mjs                 # /api/* 接口路由
+│   ├── static.mjs              # public/ 静态资源服务
+│   └── services/
+│       └── media.mjs           # 壁纸读写、DataURL 解析、awww 与 ffmpeg 封装
+└── public/                     # 原生 ES Module 前端（零构建步骤）
+    ├── index.html              # 应用页面骨架
+    ├── styles/                 # 模块化样式表
+    │   ├── tokens.css          # 主题变量、基础重置与毛玻璃原语
+    │   ├── landing.css         # 极简动态首页样式
+    │   └── studio.css          # 工作台布局、检查器与浮层样式
+    └── js/
+        ├── app.js              # 前端启动入口
+        ├── config/             # constants.js（常量/点阵字）与 presets.js（12 套预设）
+        ├── state/              # store.js（全局状态、DOM 注册表与历史栈）
+        ├── landing/            # ocean-bg.js（WebGL 海浪）与 text-poster.js（文本海报）
+        ├── engine/             # glyph-atlas.js、renderer.js 与 worker/（Module Worker）
+        ├── ui/                 # router、viewport、controls、styles-panel、library、events
+        └── export/             # exporters.js（TXT / ANSI / SVG / HTML 导出器）
+```
