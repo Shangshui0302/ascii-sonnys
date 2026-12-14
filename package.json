@@ -1,0 +1,14 @@
+{
+  "name": "ascii-forge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first high-DPI ASCII art wallpaper & terminal workbench with WebGL 3D ASCII ocean landing.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

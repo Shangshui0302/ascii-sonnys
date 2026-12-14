@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCII FORGE</title>
+  <link rel="stylesheet" href="/styles.css?v=6" />
+</head>
+<body>
+  <!-- ====================================================================== -->
+  <!-- VIEW 1: PURE MINIMALIST LANDING (Ocean ASCII on #000 + Centered Picker)-->
+  <!-- ====================================================================== -->
+  <div class="landing-view" id="view-landing">
+    <canvas id="ocean-canvas" aria-hidden="true"></canvas>
+
+    <div class="picker-stage">
+      <div class="picker-card glass-card" id="landing-drop-card">
+        <span class="glass-reticle r-tl" aria-hidden="true">⌜</span>
+        <span class="glass-reticle r-tr" aria-hidden="true">⌝</span>
+        <span class="glass-reticle r-bl" aria-hidden="true">⌞</span>
+        <span class="glass-reticle r-br" aria-hidden="true">⌟</span>
+
+        <label class="picker-surface" id="landing-dropzone" aria-label="Upload file">
+          <input
+            type="file"
+            id="landing-file-input"
+            accept="image/*,.txt,.md,.json,text/plain,application/json"
+            hidden
+          />
+          <span class="picker-action-wrap">
+            <span class="picker-halo" aria-hidden="true"></span>
+            <span class="picker-action">+</span>
+          </span>
+          <span class="picker-caption">拖放图片或文本，或点击选择文件</span>
+        </label>
+
+        <div class="picker-controls">
+          <button class="picker-icon-btn" id="landing-theme-toggle" title="Light / Dark">
+            <span class="theme-icon">☾</span>
+          </button>
+          <span class="picker-dots" aria-hidden="true">· · ·</span>
+          <button class="picker-icon-btn" id="btn-enter-studio-hero" title="Workbench">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 2: WORKBENCH STUDIO (Pure Black Glassmorphic + Light/Dark Mode)   -->
+  <!-- ====================================================================== -->
+  <div class="app-shell hidden" id="view-studio">
+    <header class="topbar glass-bar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="btn-back-home" title="返回首页">←</button>
+        <button class="icon-btn" id="btn-toggle-styles" title="折叠/展开左侧风格面板">≡</button>
+        <div class="brand" title="ASCII FORGE">
+          <span class="brand-ascii">≈░▒</span>
+          <span class="brand-name">ASCII FORGE</span>
+        </div>
+        <button class="icon-btn" id="studio-theme-toggle" title="切换明暗颜色模式">
+          <span class="theme-icon">☾</span>
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <div class="tool-cluster">
+          <button class="tbtn" id="vp-zoom-out" title="缩小 (−)">−</button>
+          <button class="tbtn tbtn-readout" id="vp-fit" title="适应画布 (0)">FIT</button>
+          <button class="tbtn" id="vp-zoom-in" title="放大 (+)">+</button>
+          <button class="tbtn" id="vp-100" title="1:1 原生像素检视 (1)">1:1</button>
+        </div>
+        <span class="rail-div">│</span>
+        <div class="tool-cluster">
+          <button class="tbtn" id="vp-split" title="原图/ASCII 对比卷帘 (B)">◧ 卷帘</button>
+          <button class="tbtn" id="vp-roi-vis" title="显示/拖动 ROI 焦区环 (R)">◎ 焦区</button>
+          <button class="tbtn" id="vp-eyedropper" title="从画布吸取平坦区目标色相 (I)">⊕ 吸色</button>
+        </div>
+        <span class="rail-div">│</span>
+        <div class="tool-cluster">
+          <button class="tbtn" id="btn-undo" title="撤销 (Ctrl+Z)">↶</button>
+          <button class="tbtn" id="btn-redo" title="重做 (Ctrl+Y)">↷</button>
+          <button class="tbtn" id="btn-randomize" title="随机灵感变体">✦</button>
+          <button class="tbtn" id="btn-reset" title="重置参数">↺</button>
+          <button class="tbtn" id="vp-zen" title="专注画布 (Tab)">⛶</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-ghost" id="btn-preview-awww" title="通过 awww 实时在桌面预览当前画面">⬡ AWWW</button>
+        <button class="btn btn-ghost" id="btn-save-wallpaper" title="保存到 ~/Pictures/Wallpapers">⬇ 存壁纸</button>
+        <button class="btn btn-primary" id="btn-quick-export" title="导出原生 1:1 PNG">⇩ PNG</button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <!-- LEFT DRAWER: STYLES / LIBRARY / RECIPES -->
+      <aside class="left-drawer glass-panel" id="left-drawer">
+        <div class="drawer-head">
+          <span class="slash-title">/ STYLES</span>
+          <button class="mini-btn" id="btn-collapse-left" title="折叠左侧">◂</button>
+        </div>
+
+        <div class="left-subtabs" id="left-subtabs">
+          <button class="subtab active" data-left-tab="explore">风格</button>
+          <button class="subtab" data-left-tab="library">图库</button>
+          <button class="subtab" data-left-tab="recipes">配方</button>
+        </div>
+
+        <section class="left-pane active" data-left-pane="explore">
+          <div class="search-wrap">
+            <span class="prompt-gt">&gt;</span>
+            <input type="text" id="style-search" placeholder="筛选风格或标签..." autocomplete="off" />
+          </div>
+          <div class="left-scroll" id="styles-explorer"></div>
+        </section>
+
+        <section class="left-pane" data-left-pane="library">
+          <div class="drop-box" id="drop-zone">
+            <label class="btn btn-block">
+              + 选择图片 / 文本
+              <input type="file" id="file-input" accept="image/*,.txt,.md,.json" hidden />
+            </label>
+          </div>
+          <div class="section-meta">
+            <span>/ LOCAL WALLPAPERS</span>
+            <span id="wall-count">0</span>
+          </div>
+          <div class="left-scroll">
+            <div class="wallpaper-grid" id="wallpaper-grid"></div>
+          </div>
+        </section>
+
+        <section class="left-pane" data-left-pane="recipes">
+          <div class="recipe-actions">
+            <button class="btn btn-block" id="btn-save-user-preset">+ 保存当前配方</button>
+            <div class="two-col">
+              <button class="btn" id="btn-import-json">导入 JSON</button>
+              <button class="btn" id="btn-export-json-left">导出 JSON</button>
+            </div>
+          </div>
+          <div class="section-meta">
+            <span>/ SAVED RECIPES</span>
+            <span id="recipe-count">0</span>
+          </div>
+          <div class="left-scroll">
+            <div class="recipe-list" id="user-preset-list"></div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER STAGE -->
+      <section class="stage-wrap" id="stage-wrap">
+        <div class="stage-hud-tl">
+          <span class="hud-corner">╭─</span>
+          <span class="hud-tag glass-chip" id="source-name-badge">LOADING...</span>
+        </div>
+        <div class="stage-hud-tr">
+          <span class="hud-tag hud-spinner hidden" id="render-spinner">⠋ RENDERING</span>
+          <span class="hud-tag glass-chip" id="stage-algo-badge">VEC-6D</span>
+          <span class="hud-corner">─╮</span>
+        </div>
+        <div class="stage-hud-bl"><span class="hud-corner">╰─</span><span class="hud-tag glass-chip" id="eyedropper-hint"></span></div>
+        <div class="stage-hud-br"><span class="hud-tag glass-chip" id="stage-dim-badge">--</span><span class="hud-corner">─╯</span></div>
+
+        <div class="stage-canvas-host" id="stage-host">
+          <div class="canvas-stack" id="canvas-stack">
+            <canvas id="canvas-original"></canvas>
+            <canvas id="canvas-output"></canvas>
+            <div class="split-line hidden" id="split-line">
+              <div class="split-handle">◂│▸</div>
+            </div>
+            <div class="roi-ring hidden" id="roi-ring" title="拖动调整焦区保护位置">
+              <span class="roi-label">◎ ROI</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-dock glass-pill">
+          <label class="dock-btn" title="更换本地图片或文本">
+            ↑ 换图
+            <input type="file" id="dock-file-input" accept="image/*,.txt,.md,.json" hidden />
+          </label>
+          <button class="dock-btn" id="dock-library" title="打开本地壁纸库">▤ 壁纸库</button>
+          <span class="rail-div">│</span>
+          <button class="dock-btn" id="vp-draft" title="半分辨率极速交互，导出始终 1:1 满血">⚡ 极速预览</button>
+          <button class="dock-btn" id="vp-anim-toggle" title="播放/暂停微动态 (Space)">▶ 播放</button>
+          <span class="rail-div">│</span>
+          <button class="dock-btn" id="dock-as-code" title="跳到代码与全格式导出面板">&lt;/&gt; 导出</button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: VERTICAL RAIL + INSPECTOR -->
+      <aside class="right-workbench glass-panel" id="right-workbench">
+        <nav class="tool-rail" id="tool-rail" aria-label="Inspector sections">
+          <button class="rail-item active" data-rail="engine" title="字符与渲染引擎">
+            <span class="rail-glyph">Aa</span>
+            <span class="rail-lbl">引擎</span>
+          </button>
+          <button class="rail-item" data-rail="grid" title="画布分辨率与颗粒度">
+            <span class="rail-glyph">⊞</span>
+            <span class="rail-lbl">网格</span>
+          </button>
+          <button class="rail-item" data-rail="color" title="色彩与背景策略">
+            <span class="rail-glyph">◈</span>
+            <span class="rail-lbl">色彩</span>
+          </button>
+          <button class="rail-item" data-rail="tone" title="影调与图像预处理">
+            <span class="rail-glyph">◐</span>
+            <span class="rail-lbl">影调</span>
+          </button>
+          <button class="rail-item" data-rail="regions" title="智能分区与焦区保护">
+            <span class="rail-glyph">◎</span>
+            <span class="rail-lbl">分区</span>
+          </button>
+          <button class="rail-item" data-rail="fx" title="后期特效堆栈">
+            <span class="rail-glyph">✦</span>
+            <span class="rail-lbl">特效</span>
+          </button>
+          <button class="rail-item" data-rail="motion" title="微动态与视频">
+            <span class="rail-glyph">▷</span>
+            <span class="rail-lbl">动态</span>
+          </button>
+          <div class="rail-spacer"></div>
+          <button class="rail-item" data-rail="export" title="全格式导出与代码复制">
+            <span class="rail-glyph">⇩</span>
+            <span class="rail-lbl">导出</span>
+          </button>
+        </nav>
+
+        <div class="inspector-body">
+          <!-- RAIL 1: ENGINE -->
+          <section class="rail-pane active" data-rail-pane="engine">
+            <div class="pane-head"><span class="slash-title">/ CHARACTERS &amp; ENGINE</span></div>
+
+            <div class="block">
+              <div class="block-title">/ ALGORITHM</div>
+              <div class="field"><select id="ctrl-algorithm"></select></div>
+              <p class="field-hint" id="algo-desc"></p>
+            </div>
+
+            <div class="block algo-params" data-for-algo="shape6d">
+              <div class="block-title">/ SHAPE VECTOR (6D+10D)</div>
+              <div class="control" data-bind="shapeGlobalContrast" data-label="格内对比指数" data-min="1" data-max="3" data-step="0.05"></div>
+              <div class="control" data-bind="shapeDirContrast" data-label="外圈边缘锐化" data-min="1" data-max="3.5" data-step="0.05"></div>
+              <div class="control" data-bind="shapeSampleScale" data-label="采样圆半径" data-min="0.6" data-max="1.5" data-step="0.05"></div>
+            </div>
+
+            <div class="block algo-params" data-for-algo="sobel">
+              <div class="block-title">/ SOBEL EDGE DETECTOR</div>
+              <div class="field"><label>边缘方向字符</label><select id="ctrl-edgeGlyphSetId"></select></div>
+              <div class="control" data-bind="edgeThreshold" data-label="边缘触发阈值" data-min="0.04" data-max="0.6" data-step="0.01"></div>
+              <div class="control" data-bind="edgeDominance" data-label="方向一致性" data-min="0.1" data-max="1.0" data-step="0.02"></div>
+              <div class="control" data-bind="dogStrength" data-label="轮廓强度增益" data-min="0" data-max="1.5" data-step="0.05"></div>
+            </div>
+
+            <div class="block algo-params" data-for-algo="luminance braille">
+              <div class="block-title">/ DITHER &amp; QUANTIZE</div>
+              <div class="field">
+                <label>抖动模式</label>
+                <select id="ctrl-ditherMode">
+                  <option value="none">无抖动 (平滑)</option>
+                  <option value="floyd">Floyd-Steinberg 误差扩散</option>
+                  <option value="atkinson">Atkinson 复古高光</option>
+                  <option value="bayer4">Bayer 4×4 有序网点</option>
+                  <option value="bayer8">Bayer 8×8 细腻网点</option>
+                  <option value="ign">IGN 蓝噪抖动</option>
+                </select>
+              </div>
+              <div class="control" data-bind="ditherStrength" data-label="抖动强度" data-min="0" data-max="1.2" data-step="0.02"></div>
+              <div class="algo-sub" data-for-algo="braille">
+                <label class="ascii-check"><input type="checkbox" id="ctrl-brailleAdaptive" /><span class="chk-box"></span><span>局部自适应阈值</span></label>
+                <div class="control" data-bind="brailleThreshold" data-label="盲文点亮阈值" data-min="0.15" data-max="0.85" data-step="0.01"></div>
+              </div>
+            </div>
+
+            <div class="block algo-params" data-for-algo="flow">
+              <div class="block-title">/ STRUCTURE TENSOR FLOW</div>
+              <div class="control" data-bind="flowCoherenceBoost" data-label="方向连贯性" data-min="0.4" data-max="2.5" data-step="0.05"></div>
+              <div class="control" data-bind="flowStrokeContrast" data-label="笔画粗细反差" data-min="0.6" data-max="2.2" data-step="0.05"></div>
+            </div>
+
+            <div class="block charset-block" id="charset-block">
+              <div class="block-head">
+                <span class="block-title">/ CHARSET</span>
+                <button class="mini-btn" id="btn-sort-charset">按墨量排序</button>
+              </div>
+              <div class="field"><select id="ctrl-charsetId"></select></div>
+              <div class="field"><textarea id="ctrl-customCharset" rows="2" spellcheck="false"></textarea></div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">/ TYPOGRAPHY</div>
+              <div class="field" id="font-field"><label>渲染字体</label><select id="ctrl-fontId"></select></div>
+              <div class="control" data-bind="fontWeight" data-label="字重 Weight" data-min="300" data-max="800" data-step="100"></div>
+              <div class="control" data-bind="fontScale" data-label="字形饱满度" data-min="0.7" data-max="1.4" data-step="0.02"></div>
+              <label class="ascii-check"><input type="checkbox" id="ctrl-invert" /><span class="chk-box"></span><span>反转明度映射</span></label>
+            </div>
+          </section>
+
+          <!-- RAIL 2: GRID -->
+          <section class="rail-pane" data-rail-pane="grid">
+            <div class="pane-head"><span class="slash-title">/ CANVAS &amp; GRID</span></div>
+            <div class="block">
+              <div class="block-title">/ OUTPUT RESOLUTION</div>
+              <div class="field"><select id="ctrl-resolutionId"></select></div>
+              <div class="two-col">
+                <div class="field"><label>宽度 W</label><input type="number" id="ctrl-customWidth" min="160" max="5120" step="10" /></div>
+                <div class="field"><label>高度 H</label><input type="number" id="ctrl-customHeight" min="120" max="3200" step="10" /></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-title">/ GRANULARITY</div>
+              <div class="segmented" id="seg-gridMode">
+                <button data-val="cell" class="active">像素格 px</button>
+                <button data-val="cols">总列数 Cols</button>
+              </div>
+              <div id="grid-cell-controls">
+                <div class="control" data-bind="cellW" data-label="单格宽 (px)" data-min="4" data-max="28" data-step="1"></div>
+                <div class="control" data-bind="cellH" data-label="单格高 (px)" data-min="6" data-max="44" data-step="1"></div>
+              </div>
+              <div id="grid-cols-controls" class="hidden">
+                <div class="control" data-bind="targetCols" data-label="字符列数" data-min="32" data-max="520" data-step="2"></div>
+                <div class="control" data-bind="aspectComp" data-label="字符宽高比" data-min="0.35" data-max="0.9" data-step="0.01"></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-title">/ FRAMING &amp; CROP</div>
+              <div class="field">
+                <label>填充方式</label>
+                <select id="ctrl-fitMode">
+                  <option value="cover">Cover 铺满裁剪</option>
+                  <option value="contain">Contain 完整留边</option>
+                  <option value="stretch">Stretch 拉伸填充</option>
+                </select>
+              </div>
+              <div class="control" data-bind="cropZoom" data-label="构图缩放" data-min="1.0" data-max="2.5" data-step="0.02"></div>
+              <div class="control" data-bind="panX" data-label="水平偏移 X" data-min="-1" data-max="1" data-step="0.02"></div>
+              <div class="control" data-bind="panY" data-label="垂直偏移 Y" data-min="-1" data-max="1" data-step="0.02"></div>
+            </div>
+          </section>
+
+          <!-- RAIL 3: COLOR -->
+          <section class="rail-pane" data-rail-pane="color">
+            <div class="pane-head"><span class="slash-title">/ COLOR &amp; BACKDROP</span></div>
+            <div class="block">
+              <div class="block-title">/ FOREGROUND INK</div>
+              <div class="field">
+                <select id="ctrl-colorMode">
+                  <option value="boosted">原色提亮 (Boosted TrueColor)</option>
+                  <option value="original">忠实原色 (Original RGB)</option>
+                  <option value="duotone">三段渐变映射 (Gradient Map)</option>
+                  <option value="palette">色板量化 (Palette Snap)</option>
+                  <option value="mono">单色荧光 (Monochrome)</option>
+                </select>
+              </div>
+              <div class="control" data-bind="fgOpacity" data-label="字符不透明度" data-min="0.1" data-max="1.0" data-step="0.02"></div>
+              <div class="color-sub" data-for-color="boosted">
+                <div class="control" data-bind="fgBoost" data-label="字符高亮增益" data-min="0.8" data-max="2.2" data-step="0.02"></div>
+              </div>
+              <div class="color-sub" data-for-color="mono">
+                <div class="color-row"><label>单色色值</label><input type="color" id="ctrl-monoColor" /></div>
+              </div>
+              <div class="color-sub" data-for-color="duotone">
+                <div class="three-colors">
+                  <label>暗部<input type="color" id="ctrl-duotoneDark" /></label>
+                  <label>中调<input type="color" id="ctrl-duotoneMid" /></label>
+                  <label>亮部<input type="color" id="ctrl-duotoneLight" /></label>
+                </div>
+              </div>
+              <div class="color-sub" data-for-color="palette">
+                <div class="field"><select id="ctrl-paletteId"></select></div>
+                <div class="palette-swatches" id="palette-swatches"></div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-title">/ BACKDROP</div>
+              <div class="field">
+                <select id="ctrl-bgMode">
+                  <option value="originalDim">原图格底色压暗</option>
+                  <option value="solid">纯色基底</option>
+                  <option value="gradient">纵向双色渐变</option>
+                  <option value="underlay">原图半透明垫底</option>
+                  <option value="transparent">透明通道</option>
+                </select>
+              </div>
+              <div class="bg-sub" data-for-bg="originalDim">
+                <div class="control" data-bind="bgDim" data-label="底色亮度保留" data-min="0.05" data-max="1.0" data-step="0.02"></div>
+              </div>
+              <div class="bg-sub" data-for-bg="solid underlay">
+                <div class="color-row"><label>基底纯色</label><input type="color" id="ctrl-bgColor" /></div>
+              </div>
+              <div class="bg-sub" data-for-bg="gradient">
+                <div class="two-colors">
+                  <label>顶部<input type="color" id="ctrl-bgGradTop" /></label>
+                  <label>底部<input type="color" id="ctrl-bgGradBottom" /></label>
+                </div>
+              </div>
+              <div class="bg-sub" data-for-bg="underlay">
+                <div class="control" data-bind="underlayOpacity" data-label="原图透出强度" data-min="0.05" data-max="0.95" data-step="0.02"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- RAIL 4: TONE -->
+          <section class="rail-pane" data-rail-pane="tone">
+            <div class="pane-head">
+              <span class="slash-title">/ TONE &amp; LEVELS</span>
+              <button class="mini-btn" id="btn-reset-tone">重置</button>
+            </div>
+            <div class="block">
+              <div class="block-title">/ LIGHT &amp; CONTRAST</div>
+              <div class="field">
+                <label>亮度感知模型</label>
+                <select id="ctrl-lumaMode">
+                  <option value="rec709">Rec.709 标准</option>
+                  <option value="perceptual">CIE L* 人眼感知</option>
+                  <option value="satboost">饱和增益</option>
+                  <option value="max">最大通道</option>
+                </select>
+              </div>
+              <div class="control" data-bind="exposure" data-label="曝光 Exposure" data-min="-1.5" data-max="1.5" data-step="0.05"></div>
+              <div class="control" data-bind="brightness" data-label="亮度 Brightness" data-min="-0.4" data-max="0.4" data-step="0.02"></div>
+              <div class="control" data-bind="contrast" data-label="对比度 Contrast" data-min="0.5" data-max="2.2" data-step="0.02"></div>
+              <div class="control" data-bind="gamma" data-label="伽马 Gamma" data-min="0.4" data-max="2.2" data-step="0.02"></div>
+              <div class="control" data-bind="shadows" data-label="阴影 Shadows" data-min="-0.6" data-max="0.6" data-step="0.02"></div>
+              <div class="control" data-bind="highlights" data-label="高光 Highlights" data-min="-0.6" data-max="0.6" data-step="0.02"></div>
+            </div>
+            <div class="block">
+              <div class="block-title">/ COLOR &amp; DETAIL</div>
+              <div class="control" data-bind="saturation" data-label="饱和度 Saturation" data-min="0" data-max="2.2" data-step="0.02"></div>
+              <div class="control" data-bind="hueShift" data-label="色相偏移 (°)" data-min="-180" data-max="180" data-step="2"></div>
+              <div class="control" data-bind="sharpen" data-label="锐化 Sharpen" data-min="0" data-max="1.8" data-step="0.05"></div>
+              <div class="control" data-bind="denoise" data-label="预降噪平滑" data-min="0" data-max="1.0" data-step="0.05"></div>
+              <div class="control" data-bind="posterize" data-label="色调分离 (0=关)" data-min="0" data-max="12" data-step="1"></div>
+            </div>
+          </section>
+
+          <!-- RAIL 5: SMART REGIONS -->
+          <section class="rail-pane" data-rail-pane="regions">
+            <div class="pane-head"><span class="slash-title">/ SMART REGIONS</span></div>
+            <div class="block">
+              <div class="block-title">/ FLAT-REGION CLEANUP</div>
+              <div class="field">
+                <label>平坦区模式</label>
+                <select id="ctrl-skyMode">
+                  <option value="normal">关闭 (全图统一)</option>
+                  <option value="sparse">稀疏点阵</option>
+                  <option value="clean">纯净留白</option>
+                  <option value="blueprint">规则微点阵网格</option>
+                </select>
+              </div>
+              <div id="sky-sub-controls">
+                <div class="control" data-bind="skyGradThreshold" data-label="平坦判定阈值" data-min="0.01" data-max="0.25" data-step="0.005"></div>
+                <div class="control" data-bind="skySparsity" data-label="稀疏留白率" data-min="0" data-max="0.98" data-step="0.01"></div>
+                <div class="control" data-bind="skyAlpha" data-label="微点不透明度" data-min="0.05" data-max="1.0" data-step="0.02"></div>
+                <div class="field"><label>平坦区替代字符</label><input type="text" id="ctrl-skyGlyphs" maxlength="12" /></div>
+                <div class="sub-divider">── HUE MASK ──</div>
+                <div class="inline-between">
+                  <label class="ascii-check"><input type="checkbox" id="ctrl-skyUseHueMask" /><span class="chk-box"></span><span>仅限定目标色相</span></label>
+                  <button class="mini-btn" id="btn-pick-hue">⊕ 吸色</button>
+                </div>
+                <div id="sky-hue-controls">
+                  <div class="hue-preview-bar"><span id="hue-swatch" class="hue-swatch"></span><span id="hue-readout">215°</span></div>
+                  <div class="control" data-bind="skyHueTarget" data-label="目标色相角 (°)" data-min="0" data-max="360" data-step="1"></div>
+                  <div class="control" data-bind="skyHueRange" data-label="色相容差 (±°)" data-min="10" data-max="120" data-step="1"></div>
+                </div>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-head">
+                <span class="block-title">/ FOCAL SUBJECT (ROI)</span>
+                <button class="mini-btn" id="btn-center-roi">居中</button>
+              </div>
+              <label class="ascii-check"><input type="checkbox" id="ctrl-roiEnabled" /><span class="chk-box"></span><span>启用焦区细节保护</span></label>
+              <div id="roi-sub-controls">
+                <div class="control" data-bind="roiX" data-label="焦点 X" data-min="0" data-max="1" data-step="0.005"></div>
+                <div class="control" data-bind="roiY" data-label="焦点 Y" data-min="0" data-max="1" data-step="0.005"></div>
+                <div class="control" data-bind="roiRadius" data-label="保护半径" data-min="0.04" data-max="0.4" data-step="0.005"></div>
+                <div class="control" data-bind="roiContrastBoost" data-label="轮廓对比增强" data-min="1.0" data-max="2.2" data-step="0.05"></div>
+                <div class="control" data-bind="roiSharpBoost" data-label="局部额外锐化" data-min="0" data-max="1.5" data-step="0.05"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- RAIL 6: POST-FX -->
+          <section class="rail-pane" data-rail-pane="fx">
+            <div class="pane-head">
+              <span class="slash-title">/ POST-FX STACK</span>
+              <button class="mini-btn" id="btn-reset-fx">清空</button>
+            </div>
+            <div class="block">
+              <div class="block-title">/ BLOOM &amp; OPTICS</div>
+              <div class="control" data-bind="bloomStrength" data-label="辉光 Bloom" data-min="0" data-max="0.8" data-step="0.02"></div>
+              <div class="control" data-bind="bloomRadius" data-label="辉光扩散半径" data-min="2" data-max="28" data-step="1"></div>
+              <div class="control" data-bind="rgbSplit" data-label="RGB 色散偏移 (px)" data-min="0" data-max="8" data-step="1"></div>
+            </div>
+            <div class="block">
+              <div class="block-title">/ CRT &amp; SURFACE</div>
+              <div class="control" data-bind="scanlineStrength" data-label="扫描线强度" data-min="0" data-max="0.45" data-step="0.01"></div>
+              <div class="control" data-bind="scanlinePitch" data-label="扫描线间距 (px)" data-min="2" data-max="8" data-step="1"></div>
+              <div class="control" data-bind="gridLines" data-label="蓝图微网格线" data-min="0" data-max="0.4" data-step="0.01"></div>
+              <div class="control" data-bind="vignette" data-label="暗角 Vignette" data-min="0" data-max="0.8" data-step="0.02"></div>
+              <div class="control" data-bind="grain" data-label="胶片 / 纸张颗粒" data-min="0" data-max="0.25" data-step="0.01"></div>
+            </div>
+          </section>
+
+          <!-- RAIL 7: MOTION -->
+          <section class="rail-pane" data-rail-pane="motion">
+            <div class="pane-head"><span class="slash-title">/ MOTION ENGINE</span></div>
+            <div class="block">
+              <div class="block-title">/ ANIMATION</div>
+              <div class="field">
+                <label>动态模式</label>
+                <select id="ctrl-animMode">
+                  <option value="off">关闭 (静态)</option>
+                  <option value="cloudShimmer">微光流动 &amp; 平坦星闪</option>
+                  <option value="windWave">轻风明暗涟漪</option>
+                  <option value="matrixPulse">数字微雨光脉</option>
+                  <option value="breathGlow">柔和呼吸辉光</option>
+                </select>
+              </div>
+              <label class="ascii-check"><input type="checkbox" id="ctrl-animLockEdges" /><span class="chk-box"></span><span>锁定强边缘与焦区静止</span></label>
+              <div class="control" data-bind="animSpeed" data-label="动画速度" data-min="0.1" data-max="2.5" data-step="0.05"></div>
+              <div class="control" data-bind="animAmount" data-label="动态幅度" data-min="0.05" data-max="1.0" data-step="0.05"></div>
+              <button class="btn btn-block" id="btn-export-mp4-panel">⇩ 导出无缝循环 MP4</button>
+            </div>
+          </section>
+
+          <!-- RAIL 8: EXPORT -->
+          <section class="rail-pane" data-rail-pane="export">
+            <div class="pane-head"><span class="slash-title">/ EXPORT &amp; CODE</span></div>
+            <div class="block">
+              <div class="block-title">/ IMAGE &amp; DESKTOP</div>
+              <div class="export-grid">
+                <button class="btn btn-primary" data-export="png">PNG 1:1</button>
+                <button class="btn" data-export="webp">WebP</button>
+                <button class="btn" data-export="svg">SVG 矢量</button>
+                <button class="btn" data-export="mp4">MP4 循环</button>
+              </div>
+              <div class="export-grid">
+                <button class="btn" id="btn-export-save-wall">⬇ 存壁纸库</button>
+                <button class="btn" id="btn-export-awww">⬡ AWWW 预览</button>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-title">/ AS CODE</div>
+              <div class="export-stack">
+                <button class="btn" data-export="ansi-transparent">ANSI 真彩 .txt (透明底)</button>
+                <button class="btn" data-export="ansi-bg">ANSI 真彩 .txt (含背景色)</button>
+                <button class="btn" data-export="txt">纯文本 ASCII .txt</button>
+                <button class="btn" data-export="html">独立彩色网页 .html</button>
+                <button class="btn" data-export="json">当前参数配方 .json</button>
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-head">
+                <span class="block-title">/ LIVE TEXT PREVIEW</span>
+                <button class="mini-btn" id="btn-copy-ascii">复制</button>
+              </div>
+              <pre class="code-preview" id="code-preview">...</pre>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="statusbar glass-bar">
+      <div class="status-left">
+        <span id="status-telemetry">│ ENGINE: VEC-6D │ GRID: -- │ RES: -- │</span>
+      </div>
+      <div class="status-right">
+        <span>[B] 卷帘</span>
+        <span>[R] 焦区</span>
+        <span>[I] 吸色</span>
+        <span>[SPACE] 播放</span>
+        <span>[TAB] 专注</span>
+        <span>[0/1] 适应/1:1</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <input type="file" id="json-import-input" accept=".json,application/json" hidden />
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
