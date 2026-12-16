@@ -227,10 +227,12 @@ All 7 engines execute inside `frontend/js/engine/worker/` as native ES modules:
     ├── styles/                 # Modular stylesheets (tokens, landing, studio)
     └── js/
         ├── app.js              # Frontend entry point
-        ├── config/             # api.js (decoupled API base), constants.js, presets.js
-        ├── state/              # store.js (global state, DOM registry & history)
+        ├── config/             # api.js, constants.js, presets.js (built-in recipes), options.js (option specs)
+        ├── state/              # store.js (global state & history), recipes.js (recipe store & snapshot normalization)
         ├── landing/            # ocean-bg.js (WebGL ocean) & text-poster.js
         ├── engine/             # glyph-atlas.js, renderer.js & worker/ (Module Worker)
         ├── ui/                 # router, viewport, controls, styles-panel, library, events
         └── export/             # exporters.js (TXT / ANSI / SVG / HTML exporters)
 ```
+
+Built-in presets and user recipes are the same data: a name plus one complete config snapshot. `npm run check` enforces that invariant — a preset may only consist of configurable options, and every value is typeable in the inspector.

@@ -35,7 +35,8 @@
     "dev": "node bin/sonnys.mjs dev",
     "dev:api": "node bin/sonnys.mjs api",
     "dev:web": "node bin/sonnys.mjs web",
-    "doctor": "node bin/sonnys.mjs doctor"
+    "doctor": "node bin/sonnys.mjs doctor",
+    "check": "node scripts/check-recipes.mjs"
   },
   "engines": {
     "node": ">=18"

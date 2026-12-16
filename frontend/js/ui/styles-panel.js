@@ -1,61 +1,106 @@
-import { DEFAULT_CONFIG, PRESET_CATEGORIES, STUDIO_PRESETS } from '../config/presets.js';
-import { USER_PRESETS_KEY, app, clone, els, pushHistory, toast } from '../state/store.js';
+import { ALGORITHMS } from '../config/constants.js';
+import { BUILTIN_RECIPES, PRESET_CATEGORIES } from '../config/presets.js';
+import { deleteUserRecipe, listUserRecipes } from '../state/recipes.js';
+import { app, clone, els, pushHistory, toast } from '../state/store.js';
 import { scheduleRender } from '../engine/renderer.js';
 import { syncUiFromConfig } from './controls.js';
 import { toggleAnim } from './viewport.js';
 
-export function getUserPresets() {
-  try {
-    return JSON.parse(localStorage.getItem(USER_PRESETS_KEY) || '[]');
-  } catch {
-    return [];
-  }
-}
-
-export function applyPreset(preset, renderNow = true) {
-  app.config = { ...clone(DEFAULT_CONFIG), ...clone(preset.patch) };
-  app.activePresetId = preset.id;
+// One apply path for built-in recipes and user recipes: load the snapshot.
+export function applyRecipe(recipe, renderNow = true) {
+  app.config = clone(recipe.config);
+  app.activePresetId = recipe.id;
   if (app.config.animMode !== 'off' && app.view === 'studio') toggleAnim(true, { onConfigChanged: syncUiFromConfig });
   else toggleAnim(false);
   syncUiFromConfig();
   pushHistory();
   if (renderNow) scheduleRender(true);
-  toast(`已切换风格：${preset.name}`, 'ok');
+  toast(`已载入配方：${recipe.name}`, 'ok');
+}
+
+function buildRecipeTile(recipe) {
+  const config = recipe.config;
+  const algo = ALGORITHMS.find((a) => a.id === config.algorithm);
+  const btn = document.createElement('button');
+  btn.className = `style-tile ${recipe.builtin ? '' : 'recipe-tile'} ${app.activePresetId === recipe.id ? 'active' : ''}`.trim();
+  btn.dataset.presetId = recipe.id;
+  btn.title = recipe.desc || '载入配方';
+  btn.innerHTML = `<pre class="tile-art"></pre>`;
+
+  const art = btn.querySelector('.tile-art');
+  art.textContent = recipe.glyph || `★ ${algo ? algo.code : config.algorithm}`;
+
+  const name = document.createElement('div');
+  name.className = 'tile-name';
+  name.textContent = recipe.name;
+
+  const tags = document.createElement('div');
+  tags.className = 'tile-tags';
+  tags.textContent = recipe.tags || `${config.cellW}×${config.cellH}px · ${config.colorMode} · ${config.bgMode}`;
+
+  if (recipe.builtin) {
+    btn.append(name, tags);
+  } else {
+    const del = document.createElement('span');
+    del.className = 'recipe-del';
+    del.title = '删除配方';
+    del.textContent = '[×]';
+    del.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteUserRecipe(recipe.id);
+      if (app.activePresetId === recipe.id) app.activePresetId = '';
+      renderStylesExplorer();
+      toast('已删除配方');
+    });
+    const head = document.createElement('div');
+    head.className = 'recipe-head';
+    head.append(name, del);
+    btn.append(head, tags);
+  }
+
+  btn.addEventListener('click', () => applyRecipe(recipe, true));
+  return btn;
+}
+
+function buildSection(title, recipes, count = recipes.length) {
+  const section = document.createElement('div');
+  section.className = 'cat-block';
+  section.innerHTML = `<div class="cat-title">${title}<span class="cat-count">${count}</span></div>`;
+
+  if (recipes.length) {
+    const grid = document.createElement('div');
+    grid.className = 'style-grid';
+    for (const recipe of recipes) grid.appendChild(buildRecipeTile(recipe));
+    section.appendChild(grid);
+  } else {
+    const hint = document.createElement('p');
+    hint.className = 'field-hint recipe-empty';
+    hint.textContent = '暂无配方 · 用上方「保存当前配方」固化当前参数';
+    section.appendChild(hint);
+  }
+  return section;
 }
 
 export function renderStylesExplorer() {
   const q = app.styleQuery.trim().toLowerCase();
   els.stylesExplorer.innerHTML = '';
 
-  let totalMatched = 0;
+  const matches = (recipe, extra = '') =>
+    !q || `${recipe.name} ${recipe.tags || ''} ${recipe.desc || ''} ${recipe.id} ${extra}`.toLowerCase().includes(q);
+
+  const userRecipes = listUserRecipes().filter((recipe) => matches(recipe, recipe.config.algorithm));
+  let totalMatched = userRecipes.length;
+
+  if (userRecipes.length || !q) {
+    const section = buildSection('/ 我的配方', userRecipes);
+    els.stylesExplorer.appendChild(section);
+  }
+
   for (const cat of PRESET_CATEGORIES) {
-    const items = STUDIO_PRESETS.filter((p) => {
-      if (p.category !== cat.id) return false;
-      if (!q) return true;
-      return `${p.name} ${p.tags} ${p.desc} ${p.id}`.toLowerCase().includes(q);
-    });
+    const items = BUILTIN_RECIPES.filter((recipe) => recipe.category === cat.id && matches(recipe, ''));
     if (!items.length) continue;
     totalMatched += items.length;
-
-    const section = document.createElement('div');
-    section.className = 'cat-block';
-    section.innerHTML = `<div class="cat-title">${cat.label}</div><div class="style-grid"></div>`;
-    const grid = section.querySelector('.style-grid');
-
-    for (const preset of items) {
-      const btn = document.createElement('button');
-      btn.className = `style-tile ${app.activePresetId === preset.id ? 'active' : ''}`;
-      btn.dataset.presetId = preset.id;
-      btn.title = preset.desc;
-      btn.innerHTML = `
-        <pre class="tile-art">${preset.glyph}</pre>
-        <div class="tile-name">${preset.name}</div>
-        <div class="tile-tags">${preset.tags}</div>
-      `;
-      btn.addEventListener('click', () => applyPreset(preset, true));
-      grid.appendChild(btn);
-    }
-    els.stylesExplorer.appendChild(section);
+    els.stylesExplorer.appendChild(buildSection(cat.label, items));
   }
 
   if (totalMatched === 0) {
@@ -63,47 +108,4 @@ export function renderStylesExplorer() {
 │  NO MATCH FOUND   │
 ╰───────────────────╯</pre>`;
   }
-}
-
-export function renderUserPresets() {
-  const list = getUserPresets();
-  els.recipeCount.textContent = String(list.length);
-  els.userPresetList.innerHTML = '';
-
-  if (!list.length) {
-    els.userPresetList.innerHTML = `<pre class="empty-ascii">╭─────────────────────╮
-│   RECIPES: EMPTY    │
-╰─────────────────────╯</pre>`;
-    return;
-  }
-
-  list.forEach((p, idx) => {
-    const btn = document.createElement('button');
-    btn.className = 'recipe-card';
-    btn.innerHTML = `
-      <div class="recipe-head">
-        <strong>★ ${p.name}</strong>
-        <span class="recipe-del" data-del="${idx}" title="删除配方">[×]</span>
-      </div>
-      <span class="tile-tags">${p.config.algorithm} · ${p.config.cellW}×${p.config.cellH}px · ${p.config.colorMode}</span>
-    `;
-    btn.addEventListener('click', (e) => {
-      if (e.target.dataset.del !== undefined) {
-        e.stopPropagation();
-        const cur = getUserPresets();
-        cur.splice(idx, 1);
-        localStorage.setItem(USER_PRESETS_KEY, JSON.stringify(cur));
-        renderUserPresets();
-        toast('已删除配方');
-        return;
-      }
-      app.config = { ...clone(DEFAULT_CONFIG), ...clone(p.config) };
-      app.activePresetId = p.id;
-      syncUiFromConfig();
-      pushHistory();
-      scheduleRender(true);
-      toast(`已载入配方「${p.name}」`, 'ok');
-    });
-    els.userPresetList.appendChild(btn);
-  });
 }

@@ -95,7 +95,7 @@
     </header>
 
     <main class="workspace" id="workspace">
-      <!-- LEFT DRAWER: STYLES / LIBRARY / RECIPES -->
+      <!-- LEFT DRAWER: STYLES + RECIPES / LIBRARY -->
       <aside class="left-drawer glass-panel" id="left-drawer">
         <div class="drawer-head">
           <span class="slash-title">/ STYLES</span>
@@ -105,13 +105,26 @@
         <div class="left-subtabs" id="left-subtabs">
           <button class="subtab active" data-left-tab="explore">风格</button>
           <button class="subtab" data-left-tab="library">图库</button>
-          <button class="subtab" data-left-tab="recipes">配方</button>
         </div>
 
         <section class="left-pane active" data-left-pane="explore">
           <div class="search-wrap">
             <span class="prompt-gt">&gt;</span>
-            <input type="text" id="style-search" placeholder="筛选风格或标签..." autocomplete="off" />
+            <input type="text" id="style-search" placeholder="筛选风格 / 配方 / 标签..." autocomplete="off" />
+          </div>
+          <div class="style-toolbar">
+            <button class="btn btn-block" id="btn-save-user-preset">+ 保存当前配方</button>
+            <form class="save-recipe hidden" id="save-recipe-form">
+              <input type="text" id="save-recipe-name" placeholder="配方名称，回车保存" autocomplete="off" maxlength="40" />
+              <div class="two-col">
+                <button class="btn" type="submit">保存</button>
+                <button class="btn" type="button" id="btn-cancel-save-recipe">取消</button>
+              </div>
+            </form>
+            <div class="two-col">
+              <button class="btn" id="btn-import-json">导入 JSON</button>
+              <button class="btn" id="btn-export-json-left">导出 JSON</button>
+            </div>
           </div>
           <div class="left-scroll" id="styles-explorer"></div>
         </section>
@@ -129,23 +142,6 @@
           </div>
           <div class="left-scroll">
             <div class="wallpaper-grid" id="wallpaper-grid"></div>
-          </div>
-        </section>
-
-        <section class="left-pane" data-left-pane="recipes">
-          <div class="recipe-actions">
-            <button class="btn btn-block" id="btn-save-user-preset">+ 保存当前配方</button>
-            <div class="two-col">
-              <button class="btn" id="btn-import-json">导入 JSON</button>
-              <button class="btn" id="btn-export-json-left">导出 JSON</button>
-            </div>
-          </div>
-          <div class="section-meta">
-            <span>/ SAVED RECIPES</span>
-            <span id="recipe-count">0</span>
-          </div>
-          <div class="left-scroll">
-            <div class="recipe-list" id="user-preset-list"></div>
           </div>
         </section>
       </aside>
@@ -242,17 +238,17 @@
 
             <div class="block algo-params" data-for-algo="shape6d">
               <div class="block-title">/ SHAPE VECTOR (6D+10D)</div>
-              <div class="control" data-bind="shapeGlobalContrast" data-label="格内对比指数" data-min="1" data-max="3" data-step="0.05"></div>
-              <div class="control" data-bind="shapeDirContrast" data-label="外圈边缘锐化" data-min="1" data-max="3.5" data-step="0.05"></div>
-              <div class="control" data-bind="shapeSampleScale" data-label="采样圆半径" data-min="0.6" data-max="1.5" data-step="0.05"></div>
+              <div class="control" data-bind="shapeGlobalContrast"></div>
+              <div class="control" data-bind="shapeDirContrast"></div>
+              <div class="control" data-bind="shapeSampleScale"></div>
             </div>
 
             <div class="block algo-params" data-for-algo="sobel">
               <div class="block-title">/ SOBEL EDGE DETECTOR</div>
               <div class="field"><label>边缘方向字符</label><select id="ctrl-edgeGlyphSetId"></select></div>
-              <div class="control" data-bind="edgeThreshold" data-label="边缘触发阈值" data-min="0.04" data-max="0.6" data-step="0.01"></div>
-              <div class="control" data-bind="edgeDominance" data-label="方向一致性" data-min="0.1" data-max="1.0" data-step="0.02"></div>
-              <div class="control" data-bind="dogStrength" data-label="轮廓强度增益" data-min="0" data-max="1.5" data-step="0.05"></div>
+              <div class="control" data-bind="edgeThreshold"></div>
+              <div class="control" data-bind="edgeDominance"></div>
+              <div class="control" data-bind="dogStrength"></div>
             </div>
 
             <div class="block algo-params" data-for-algo="luminance braille">
@@ -268,17 +264,17 @@
                   <option value="ign">IGN 蓝噪抖动</option>
                 </select>
               </div>
-              <div class="control" data-bind="ditherStrength" data-label="抖动强度" data-min="0" data-max="1.2" data-step="0.02"></div>
+              <div class="control" data-bind="ditherStrength"></div>
               <div class="algo-sub" data-for-algo="braille">
                 <label class="ascii-check"><input type="checkbox" id="ctrl-brailleAdaptive" /><span class="chk-box"></span><span>局部自适应阈值</span></label>
-                <div class="control" data-bind="brailleThreshold" data-label="盲文点亮阈值" data-min="0.15" data-max="0.85" data-step="0.01"></div>
+                <div class="control" data-bind="brailleThreshold"></div>
               </div>
             </div>
 
             <div class="block algo-params" data-for-algo="flow">
               <div class="block-title">/ STRUCTURE TENSOR FLOW</div>
-              <div class="control" data-bind="flowCoherenceBoost" data-label="方向连贯性" data-min="0.4" data-max="2.5" data-step="0.05"></div>
-              <div class="control" data-bind="flowStrokeContrast" data-label="笔画粗细反差" data-min="0.6" data-max="2.2" data-step="0.05"></div>
+              <div class="control" data-bind="flowCoherenceBoost"></div>
+              <div class="control" data-bind="flowStrokeContrast"></div>
             </div>
 
             <div class="block charset-block" id="charset-block">
@@ -293,8 +289,8 @@
             <div class="block">
               <div class="block-title">/ TYPOGRAPHY</div>
               <div class="field" id="font-field"><label>渲染字体</label><select id="ctrl-fontId"></select></div>
-              <div class="control" data-bind="fontWeight" data-label="字重 Weight" data-min="300" data-max="800" data-step="100"></div>
-              <div class="control" data-bind="fontScale" data-label="字形饱满度" data-min="0.7" data-max="1.4" data-step="0.02"></div>
+              <div class="control" data-bind="fontWeight"></div>
+              <div class="control" data-bind="fontScale"></div>
               <label class="ascii-check"><input type="checkbox" id="ctrl-invert" /><span class="chk-box"></span><span>反转明度映射</span></label>
             </div>
           </section>
@@ -317,12 +313,12 @@
                 <button data-val="cols">总列数 Cols</button>
               </div>
               <div id="grid-cell-controls">
-                <div class="control" data-bind="cellW" data-label="单格宽 (px)" data-min="4" data-max="28" data-step="1"></div>
-                <div class="control" data-bind="cellH" data-label="单格高 (px)" data-min="6" data-max="44" data-step="1"></div>
+                <div class="control" data-bind="cellW"></div>
+                <div class="control" data-bind="cellH"></div>
               </div>
               <div id="grid-cols-controls" class="hidden">
-                <div class="control" data-bind="targetCols" data-label="字符列数" data-min="32" data-max="520" data-step="2"></div>
-                <div class="control" data-bind="aspectComp" data-label="字符宽高比" data-min="0.35" data-max="0.9" data-step="0.01"></div>
+                <div class="control" data-bind="targetCols"></div>
+                <div class="control" data-bind="aspectComp"></div>
               </div>
             </div>
             <div class="block">
@@ -335,9 +331,9 @@
                   <option value="stretch">Stretch 拉伸填充</option>
                 </select>
               </div>
-              <div class="control" data-bind="cropZoom" data-label="构图缩放" data-min="1.0" data-max="2.5" data-step="0.02"></div>
-              <div class="control" data-bind="panX" data-label="水平偏移 X" data-min="-1" data-max="1" data-step="0.02"></div>
-              <div class="control" data-bind="panY" data-label="垂直偏移 Y" data-min="-1" data-max="1" data-step="0.02"></div>
+              <div class="control" data-bind="cropZoom"></div>
+              <div class="control" data-bind="panX"></div>
+              <div class="control" data-bind="panY"></div>
             </div>
           </section>
 
@@ -355,9 +351,9 @@
                   <option value="mono">单色荧光 (Monochrome)</option>
                 </select>
               </div>
-              <div class="control" data-bind="fgOpacity" data-label="字符不透明度" data-min="0.1" data-max="1.0" data-step="0.02"></div>
+              <div class="control" data-bind="fgOpacity"></div>
               <div class="color-sub" data-for-color="boosted">
-                <div class="control" data-bind="fgBoost" data-label="字符高亮增益" data-min="0.8" data-max="2.2" data-step="0.02"></div>
+                <div class="control" data-bind="fgBoost"></div>
               </div>
               <div class="color-sub" data-for-color="mono">
                 <div class="color-row"><label>单色色值</label><input type="color" id="ctrl-monoColor" /></div>
@@ -386,7 +382,7 @@
                 </select>
               </div>
               <div class="bg-sub" data-for-bg="originalDim">
-                <div class="control" data-bind="bgDim" data-label="底色亮度保留" data-min="0.05" data-max="1.0" data-step="0.02"></div>
+                <div class="control" data-bind="bgDim"></div>
               </div>
               <div class="bg-sub" data-for-bg="solid underlay">
                 <div class="color-row"><label>基底纯色</label><input type="color" id="ctrl-bgColor" /></div>
@@ -398,7 +394,7 @@
                 </div>
               </div>
               <div class="bg-sub" data-for-bg="underlay">
-                <div class="control" data-bind="underlayOpacity" data-label="原图透出强度" data-min="0.05" data-max="0.95" data-step="0.02"></div>
+                <div class="control" data-bind="underlayOpacity"></div>
               </div>
             </div>
           </section>
@@ -420,20 +416,20 @@
                   <option value="max">最大通道</option>
                 </select>
               </div>
-              <div class="control" data-bind="exposure" data-label="曝光 Exposure" data-min="-1.5" data-max="1.5" data-step="0.05"></div>
-              <div class="control" data-bind="brightness" data-label="亮度 Brightness" data-min="-0.4" data-max="0.4" data-step="0.02"></div>
-              <div class="control" data-bind="contrast" data-label="对比度 Contrast" data-min="0.5" data-max="2.2" data-step="0.02"></div>
-              <div class="control" data-bind="gamma" data-label="伽马 Gamma" data-min="0.4" data-max="2.2" data-step="0.02"></div>
-              <div class="control" data-bind="shadows" data-label="阴影 Shadows" data-min="-0.6" data-max="0.6" data-step="0.02"></div>
-              <div class="control" data-bind="highlights" data-label="高光 Highlights" data-min="-0.6" data-max="0.6" data-step="0.02"></div>
+              <div class="control" data-bind="exposure"></div>
+              <div class="control" data-bind="brightness"></div>
+              <div class="control" data-bind="contrast"></div>
+              <div class="control" data-bind="gamma"></div>
+              <div class="control" data-bind="shadows"></div>
+              <div class="control" data-bind="highlights"></div>
             </div>
             <div class="block">
               <div class="block-title">/ COLOR &amp; DETAIL</div>
-              <div class="control" data-bind="saturation" data-label="饱和度 Saturation" data-min="0" data-max="2.2" data-step="0.02"></div>
-              <div class="control" data-bind="hueShift" data-label="色相偏移 (°)" data-min="-180" data-max="180" data-step="2"></div>
-              <div class="control" data-bind="sharpen" data-label="锐化 Sharpen" data-min="0" data-max="1.8" data-step="0.05"></div>
-              <div class="control" data-bind="denoise" data-label="预降噪平滑" data-min="0" data-max="1.0" data-step="0.05"></div>
-              <div class="control" data-bind="posterize" data-label="色调分离 (0=关)" data-min="0" data-max="12" data-step="1"></div>
+              <div class="control" data-bind="saturation"></div>
+              <div class="control" data-bind="hueShift"></div>
+              <div class="control" data-bind="sharpen"></div>
+              <div class="control" data-bind="denoise"></div>
+              <div class="control" data-bind="posterize"></div>
             </div>
           </section>
 
@@ -452,9 +448,9 @@
                 </select>
               </div>
               <div id="sky-sub-controls">
-                <div class="control" data-bind="skyGradThreshold" data-label="平坦判定阈值" data-min="0.01" data-max="0.25" data-step="0.005"></div>
-                <div class="control" data-bind="skySparsity" data-label="稀疏留白率" data-min="0" data-max="0.98" data-step="0.01"></div>
-                <div class="control" data-bind="skyAlpha" data-label="微点不透明度" data-min="0.05" data-max="1.0" data-step="0.02"></div>
+                <div class="control" data-bind="skyGradThreshold"></div>
+                <div class="control" data-bind="skySparsity"></div>
+                <div class="control" data-bind="skyAlpha"></div>
                 <div class="field"><label>平坦区替代字符</label><input type="text" id="ctrl-skyGlyphs" maxlength="12" /></div>
                 <div class="sub-divider">── HUE MASK ──</div>
                 <div class="inline-between">
@@ -463,8 +459,8 @@
                 </div>
                 <div id="sky-hue-controls">
                   <div class="hue-preview-bar"><span id="hue-swatch" class="hue-swatch"></span><span id="hue-readout">215°</span></div>
-                  <div class="control" data-bind="skyHueTarget" data-label="目标色相角 (°)" data-min="0" data-max="360" data-step="1"></div>
-                  <div class="control" data-bind="skyHueRange" data-label="色相容差 (±°)" data-min="10" data-max="120" data-step="1"></div>
+                  <div class="control" data-bind="skyHueTarget"></div>
+                  <div class="control" data-bind="skyHueRange"></div>
                 </div>
               </div>
             </div>
@@ -475,11 +471,11 @@
               </div>
               <label class="ascii-check"><input type="checkbox" id="ctrl-roiEnabled" /><span class="chk-box"></span><span>启用焦区细节保护</span></label>
               <div id="roi-sub-controls">
-                <div class="control" data-bind="roiX" data-label="焦点 X" data-min="0" data-max="1" data-step="0.005"></div>
-                <div class="control" data-bind="roiY" data-label="焦点 Y" data-min="0" data-max="1" data-step="0.005"></div>
-                <div class="control" data-bind="roiRadius" data-label="保护半径" data-min="0.04" data-max="0.4" data-step="0.005"></div>
-                <div class="control" data-bind="roiContrastBoost" data-label="轮廓对比增强" data-min="1.0" data-max="2.2" data-step="0.05"></div>
-                <div class="control" data-bind="roiSharpBoost" data-label="局部额外锐化" data-min="0" data-max="1.5" data-step="0.05"></div>
+                <div class="control" data-bind="roiX"></div>
+                <div class="control" data-bind="roiY"></div>
+                <div class="control" data-bind="roiRadius"></div>
+                <div class="control" data-bind="roiContrastBoost"></div>
+                <div class="control" data-bind="roiSharpBoost"></div>
               </div>
             </div>
           </section>
@@ -492,17 +488,17 @@
             </div>
             <div class="block">
               <div class="block-title">/ BLOOM &amp; OPTICS</div>
-              <div class="control" data-bind="bloomStrength" data-label="辉光 Bloom" data-min="0" data-max="0.8" data-step="0.02"></div>
-              <div class="control" data-bind="bloomRadius" data-label="辉光扩散半径" data-min="2" data-max="28" data-step="1"></div>
-              <div class="control" data-bind="rgbSplit" data-label="RGB 色散偏移 (px)" data-min="0" data-max="8" data-step="1"></div>
+              <div class="control" data-bind="bloomStrength"></div>
+              <div class="control" data-bind="bloomRadius"></div>
+              <div class="control" data-bind="rgbSplit"></div>
             </div>
             <div class="block">
               <div class="block-title">/ CRT &amp; SURFACE</div>
-              <div class="control" data-bind="scanlineStrength" data-label="扫描线强度" data-min="0" data-max="0.45" data-step="0.01"></div>
-              <div class="control" data-bind="scanlinePitch" data-label="扫描线间距 (px)" data-min="2" data-max="8" data-step="1"></div>
-              <div class="control" data-bind="gridLines" data-label="蓝图微网格线" data-min="0" data-max="0.4" data-step="0.01"></div>
-              <div class="control" data-bind="vignette" data-label="暗角 Vignette" data-min="0" data-max="0.8" data-step="0.02"></div>
-              <div class="control" data-bind="grain" data-label="胶片 / 纸张颗粒" data-min="0" data-max="0.25" data-step="0.01"></div>
+              <div class="control" data-bind="scanlineStrength"></div>
+              <div class="control" data-bind="scanlinePitch"></div>
+              <div class="control" data-bind="gridLines"></div>
+              <div class="control" data-bind="vignette"></div>
+              <div class="control" data-bind="grain"></div>
             </div>
           </section>
 
@@ -522,8 +518,8 @@
                 </select>
               </div>
               <label class="ascii-check"><input type="checkbox" id="ctrl-animLockEdges" /><span class="chk-box"></span><span>锁定强边缘与焦区静止</span></label>
-              <div class="control" data-bind="animSpeed" data-label="动画速度" data-min="0.1" data-max="2.5" data-step="0.05"></div>
-              <div class="control" data-bind="animAmount" data-label="动态幅度" data-min="0.05" data-max="1.0" data-step="0.05"></div>
+              <div class="control" data-bind="animSpeed"></div>
+              <div class="control" data-bind="animAmount"></div>
               <button class="btn btn-block" id="btn-export-mp4-panel">⇩ 导出无缝循环 MP4</button>
             </div>
           </section>

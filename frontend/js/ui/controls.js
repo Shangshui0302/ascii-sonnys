@@ -6,14 +6,15 @@ import {
   PALETTES,
   RESOLUTIONS,
 } from '../config/constants.js';
+import { NUMERIC_OPTIONS } from '../config/options.js';
 import { DEFAULT_CONFIG } from '../config/presets.js';
+import { matchRecipeId } from '../state/recipes.js';
 import {
   $,
   $$,
   app,
   asciiBar,
   els,
-  formatVal,
   pushHistory,
   toast,
 } from '../state/store.js';
@@ -33,20 +34,27 @@ export function updateHueDisplay() {
   els.hueReadout.textContent = `HSL(${h}°, ±${app.config.skyHueRange ?? 40}°)`;
 }
 
+// Highlight follows the config: a knob moved away from a recipe unloads it.
+export function syncActiveRecipe() {
+  app.activePresetId = matchRecipeId(app.config, app.activePresetId);
+  $$('.style-tile').forEach((card) => {
+    card.classList.toggle('active', card.dataset.presetId === app.activePresetId);
+  });
+}
+
 export function syncUiFromConfig() {
   const c = app.config;
   $$('.control[data-bind]').forEach((el) => {
     const key = el.dataset.bind;
-    const min = Number(el.dataset.min);
-    const max = Number(el.dataset.max);
-    const input = el.querySelector('input');
-    const valEl = el.querySelector('.ctrl-val');
+    const spec = NUMERIC_OPTIONS[key];
+    if (!spec || c[key] === undefined) return;
+    const num = el.querySelector('.ctrl-val');
+    const range = el.querySelector('input[type="range"]');
     const meterEl = el.querySelector('.ctrl-meter');
-    if (c[key] !== undefined) {
-      input.value = c[key];
-      valEl.textContent = formatVal(c[key], el.dataset.step);
-      meterEl.textContent = asciiBar(c[key], min, max);
-    }
+    range.value = c[key];
+    // Never fight the user's cursor: only refresh the field when it is idle.
+    if (document.activeElement !== num) num.value = c[key];
+    meterEl.textContent = asciiBar(c[key], spec.min, spec.max);
   });
 
   const setVal = (id, v) => {
@@ -118,9 +126,7 @@ export function syncUiFromConfig() {
     ? pal.colors.map((hex) => `<span style="background:${hex}" title="${hex}"></span>`).join('')
     : '';
 
-  $$('.style-tile').forEach((card) => {
-    card.classList.toggle('active', card.dataset.presetId === app.activePresetId);
-  });
+  syncActiveRecipe();
 
   updateRoiOverlay();
 }
@@ -146,39 +152,63 @@ export function hydrateControls({ onStyleSearch }) {
 
   $$('.control[data-bind]').forEach((el) => {
     const key = el.dataset.bind;
-    const label = el.dataset.label;
-    const min = Number(el.dataset.min);
-    const max = Number(el.dataset.max);
-    const step = el.dataset.step;
+    const spec = NUMERIC_OPTIONS[key];
+    if (!spec) {
+      toast(`控件缺少数值规格：${key}`, 'err');
+      return;
+    }
+    const { label, min, max, step } = spec;
     el.innerHTML = `
       <div class="ctrl-top">
-        <span class="ctrl-label">${label}</span>
+        <span class="ctrl-label" title="双击重置默认">${label}</span>
         <span class="ctrl-right">
           <span class="ctrl-meter" data-meter-for="${key}"></span>
-          <span class="ctrl-val" title="双击重置默认" data-val-for="${key}"></span>
+          <input class="ctrl-val" type="number" inputmode="decimal" title="输入精确值" min="${min}" max="${max}" step="${step}" data-val-for="${key}" />
         </span>
       </div>
       <input type="range" min="${min}" max="${max}" step="${step}" data-range-for="${key}" />
     `;
-    const input = el.querySelector('input');
-    const valEl = el.querySelector('.ctrl-val');
+    const range = el.querySelector('input[type="range"]');
+    const num = el.querySelector('.ctrl-val');
     const meterEl = el.querySelector('.ctrl-meter');
 
-    input.addEventListener('input', () => {
-      const v = Number(input.value);
-      app.config[key] = v;
-      valEl.textContent = formatVal(v, step);
-      meterEl.textContent = asciiBar(v, min, max);
+    const write = (value) => {
+      app.config[key] = value;
+      meterEl.textContent = asciiBar(value, min, max);
+      syncActiveRecipe();
       if (key === 'skyHueTarget') updateHueDisplay();
       updateRoiOverlay();
       scheduleRender();
+    };
+
+    // The slider is the coarse control: browsers snap it to the step grid.
+    range.addEventListener('input', () => {
+      write(Number(range.value));
+      if (document.activeElement !== num) num.value = app.config[key];
     });
-    input.addEventListener('change', () => pushHistory());
-    valEl.addEventListener('dblclick', () => {
-      app.config[key] = DEFAULT_CONFIG[key];
-      syncUiFromConfig();
+    range.addEventListener('change', () => pushHistory());
+
+    // The number field carries exact values, including off-grid recipe values
+    // such as 0.62 on a 0.02 step grid.
+    num.addEventListener('input', () => {
+      const parsed = Number(num.value);
+      if (!Number.isFinite(parsed)) return;
+      const value = Math.min(max, Math.max(min, parsed));
+      write(value);
+      range.value = value;
+    });
+    num.addEventListener('change', () => {
+      num.value = app.config[key];
       pushHistory();
-      scheduleRender(true);
+    });
+
+    [num, el.querySelector('.ctrl-label')].forEach((node) => {
+      node.addEventListener('dblclick', () => {
+        app.config[key] = DEFAULT_CONFIG[key];
+        syncUiFromConfig();
+        pushHistory();
+        scheduleRender(true);
+      });
     });
   });
 
@@ -196,6 +226,11 @@ export function hydrateControls({ onStyleSearch }) {
           app.config.customWidth = preset.width;
           app.config.customHeight = preset.height;
         }
+      }
+      if (key === 'customWidth' || key === 'customHeight') {
+        // Typing a size implies the custom canvas: otherwise the resolution
+        // preset would silently win and the field would look dead.
+        app.config.resolutionId = 'custom';
       }
       if (key === 'animMode') {
         if (app.config.animMode !== 'off' && !app.animPlaying) {

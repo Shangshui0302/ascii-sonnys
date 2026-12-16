@@ -1,10 +1,9 @@
 import { apiUrl } from '../config/api.js';
 import { CHARSETS } from '../config/constants.js';
-import { DEFAULT_CONFIG, STUDIO_PRESETS } from '../config/presets.js';
+import { BUILTIN_RECIPES } from '../config/presets.js';
 import {
   $,
   $$,
-  USER_PRESETS_KEY,
   app,
   clone,
   els,
@@ -12,6 +11,7 @@ import {
   toast,
   updateHistoryButtons,
 } from '../state/store.js';
+import { createRecipe, findRecipe, listUserRecipes, saveUserRecipe } from '../state/recipes.js';
 import { renderTextPosterToDataUrl } from '../landing/text-poster.js';
 import {
   ensureFullResolutionRender,
@@ -28,7 +28,7 @@ import {
 } from '../export/exporters.js';
 import { applyTheme, setView } from './router.js';
 import { syncUiFromConfig } from './controls.js';
-import { applyPreset, getUserPresets, renderUserPresets } from './styles-panel.js';
+import { applyRecipe, renderStylesExplorer } from './styles-panel.js';
 import { loadImageFromUrl, loadWallpaperLibrary } from './library.js';
 import { setEyedropper, toggleAnim, updateCanvasTransform } from './viewport.js';
 
@@ -52,8 +52,8 @@ export async function handleIncomingFile(file, openStudio = true) {
     try {
       const txt = await file.text();
       const parsed = JSON.parse(txt);
-      app.config = { ...clone(DEFAULT_CONFIG), ...parsed };
-      app.activePresetId = '';
+      const recipe = createRecipe({ id: '', name, config: parsed.config || parsed });
+      app.config = clone(recipe.config);
       syncUiFromConfig();
       pushHistory();
       if (openStudio) setView('studio');
@@ -123,8 +123,14 @@ async function handleExport(kind) {
   const stamp = `${baseName}-${app.config.algorithm}`;
 
   if (kind === 'json') {
-    downloadText(JSON.stringify(app.config, null, 2), `${stamp}-recipe.json`, 'application/json');
-    toast('已导出 JSON', 'ok');
+    const active = findRecipe(app.activePresetId);
+    const recipe = createRecipe({
+      id: app.activePresetId || '',
+      name: active ? active.name : 'untitled recipe',
+      config: app.config,
+    });
+    downloadText(JSON.stringify(recipe, null, 2), `${stamp}-recipe.json`, 'application/json');
+    toast('已导出配方 JSON', 'ok');
     return;
   }
 
@@ -278,7 +284,7 @@ export function bindGlobalEvents() {
       scheduleRender(true);
     }
   });
-  $('#btn-reset').addEventListener('click', () => applyPreset(STUDIO_PRESETS[0], true));
+  $('#btn-reset').addEventListener('click', () => applyRecipe(BUILTIN_RECIPES[0], true));
   $('#btn-randomize').addEventListener('click', () => {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     app.config.algorithm = pick(['shape6d', 'sobel', 'luminance', 'template', 'braille', 'flow']);
@@ -290,7 +296,6 @@ export function bindGlobalEvents() {
     app.config.bgMode = pick(['originalDim', 'solid', 'originalDim']);
     app.config.bgDim = Number((0.42 + Math.random() * 0.35).toFixed(2));
     app.config.bloomStrength = Number((Math.random() * 0.3).toFixed(2));
-    app.activePresetId = '';
     syncUiFromConfig();
     pushHistory();
     scheduleRender(true);
@@ -312,15 +317,37 @@ export function bindGlobalEvents() {
     toast(`已复制 ${app.lastRender.cols}×${app.lastRender.rows} 文本`, 'ok');
   });
 
-  $('#btn-save-user-preset').addEventListener('click', () => {
-    const name = prompt('配方名称：', `Recipe #${getUserPresets().length + 1}`);
-    if (!name) return;
-    const list = getUserPresets();
-    const id = `user-${Date.now()}`;
-    list.unshift({ id, name, config: clone(app.config) });
-    localStorage.setItem(USER_PRESETS_KEY, JSON.stringify(list));
-    app.activePresetId = id;
-    renderUserPresets();
+  const savePresetBtn = $('#btn-save-user-preset');
+  const savePresetForm = $('#save-recipe-form');
+  const savePresetInput = $('#save-recipe-name');
+
+  const openSavePresetForm = () => {
+    savePresetBtn.classList.add('hidden');
+    savePresetForm.classList.remove('hidden');
+    savePresetInput.value = `配方 ${listUserRecipes().length + 1}`;
+    savePresetInput.focus();
+    savePresetInput.select();
+  };
+
+  const closeSavePresetForm = () => {
+    savePresetForm.classList.add('hidden');
+    savePresetBtn.classList.remove('hidden');
+  };
+
+  savePresetBtn.addEventListener('click', openSavePresetForm);
+  $('#btn-cancel-save-recipe').addEventListener('click', closeSavePresetForm);
+  savePresetInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSavePresetForm();
+  });
+
+  savePresetForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = savePresetInput.value.trim() || `配方 ${listUserRecipes().length + 1}`;
+    const recipe = saveUserRecipe(name, app.config);
+    app.activePresetId = recipe.id;
+    closeSavePresetForm();
+    renderStylesExplorer();
+    els.stylesExplorer.scrollTop = 0;
     toast(`已保存配方「${name}」`, 'ok');
   });
 

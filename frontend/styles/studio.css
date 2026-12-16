@@ -250,7 +250,7 @@
 
 .left-subtabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   padding: 6px;
   gap: 4px;
   border-bottom: 1px solid var(--glass-border);
@@ -311,6 +311,33 @@
   outline: none;
 }
 
+.style-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px 0;
+  flex-shrink: 0;
+}
+
+.save-recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.save-recipe input {
+  border: 1px solid var(--glass-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.save-recipe input:focus { border-color: var(--accent); }
+
 .left-scroll {
   flex: 1;
   overflow-y: auto;
@@ -352,9 +379,11 @@ textarea::-webkit-scrollbar-thumb {
   background: var(--glass-border);
 }
 
+.cat-count { color: var(--text-dim); }
+
 .style-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
 }
 
@@ -366,6 +395,7 @@ textarea::-webkit-scrollbar-thumb {
   padding: 7px;
   text-align: left;
   cursor: pointer;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -482,44 +512,31 @@ textarea::-webkit-scrollbar-thumb {
   font-weight: 700;
 }
 
-.recipe-actions {
-  padding: 10px;
-  border-bottom: 1px solid var(--glass-border);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.recipe-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.recipe-card {
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
-  background: var(--glass-elev);
-  padding: 8px 9px;
-  cursor: pointer;
-  text-align: left;
-  color: var(--text);
-  font-family: var(--mono);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.recipe-card:hover { border-color: var(--accent); }
-
 .recipe-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 4px;
 }
 
-.recipe-del { color: var(--text-muted); padding: 0 4px; }
+.recipe-head .tile-name { flex: 1; min-width: 0; }
+
+.recipe-tile .tile-tags {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.recipe-del {
+  flex-shrink: 0;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
 .recipe-del:hover { color: var(--err); }
+
+.recipe-empty { margin: 2px 0 0; }
 
 .empty-ascii {
   margin: 14px 0;
@@ -892,11 +909,36 @@ textarea { resize: vertical; }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: text;
 }
 
 .ctrl-right { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .ctrl-meter { font-size: 9px; color: var(--text-muted); letter-spacing: -1px; }
-.ctrl-val { color: var(--text); font-weight: 700; min-width: 34px; text-align: right; cursor: pointer; }
+
+/* Exact-value field: the slider is coarse, this one accepts any in-range value. */
+.ctrl-val {
+  width: 58px;
+  padding: 1px 3px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.ctrl-val:hover { border-color: var(--glass-border); }
+.ctrl-val:focus { border-color: var(--accent); outline: none; }
+
+.ctrl-val::-webkit-inner-spin-button,
+.ctrl-val::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
 input[type="range"] {
   -webkit-appearance: none;

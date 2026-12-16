@@ -110,6 +110,7 @@ export const RESOLUTIONS = [
   { id: '1920x1080', label: '1920×1080 (1080p FHD)', width: 1920, height: 1080 },
   { id: '1280x800', label: '1280×800 (轻量预览)', width: 1280, height: 800 },
   { id: 'source', label: '跟随原图分辨率', width: 0, height: 0 },
+  { id: 'custom', label: '自定义宽高 (下方 W / H)', width: 0, height: 0, isCustom: true },
   { id: 'nvim64x23', label: '终端 / Neovim (64×23 字符)', width: 640, height: 460, isNvim: true, cols: 64, rows: 23 },
   { id: 'nvim80x28', label: '终端 / Neovim (80×28 字符)', width: 800, height: 560, isNvim: true, cols: 80, rows: 28 },
 ];

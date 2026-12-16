@@ -9,7 +9,8 @@ export function computeDimensions(cfg, isDraft = false) {
   const resPreset = RESOLUTIONS.find((r) => r.id === cfg.resolutionId);
   let outW = cfg.customWidth || 2560;
   let outH = cfg.customHeight || 1600;
-  if (resPreset) {
+  // 'custom' keeps the W/H fields; every other entry wins over them.
+  if (resPreset && !resPreset.isCustom) {
     if (resPreset.id === 'source' && app.sourceImage) {
       outW = app.sourceImage.naturalWidth || 2560;
       outH = app.sourceImage.naturalHeight || 1600;

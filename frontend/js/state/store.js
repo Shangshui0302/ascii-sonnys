@@ -1,6 +1,5 @@
-import { DEFAULT_CONFIG, STUDIO_PRESETS } from '../config/presets.js';
+import { BUILTIN_RECIPES, DEFAULT_CONFIG } from '../config/presets.js';
 
-export const USER_PRESETS_KEY = 'ascii-sonnys-user-presets-v3';
 export const UI_THEME_KEY = 'ascii-sonnys-ui-theme-v3';
 export const BRAILLE_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
@@ -18,7 +17,7 @@ export const app = {
   config: clone(DEFAULT_CONFIG),
   history: [],
   historyIdx: -1,
-  activePresetId: STUDIO_PRESETS[0].id,
+  activePresetId: BUILTIN_RECIPES[0].id,
   activeRail: 'engine',
   styleQuery: '',
   sourceImage: null,
@@ -74,8 +73,6 @@ export const els = {
   eyedropperHint: $('#eyedropper-hint'),
   stylesExplorer: $('#styles-explorer'),
   styleSearch: $('#style-search'),
-  userPresetList: $('#user-preset-list'),
-  recipeCount: $('#recipe-count'),
   wallpaperGrid: $('#wallpaper-grid'),
   wallCount: $('#wall-count'),
   dropZone: $('#drop-zone'),
@@ -128,12 +125,6 @@ export function asciiBar(val, min, max, len = 7) {
   const t = clamp((val - min) / Math.max(1e-6, max - min), 0, 1);
   const filled = Math.round(t * len);
   return '█'.repeat(filled) + '░'.repeat(len - filled);
-}
-
-export function formatVal(v, step) {
-  const s = String(step || '1');
-  const dec = s.includes('.') ? s.split('.')[1].length : 0;
-  return Number(v).toFixed(dec);
 }
 
 export function rgbToHue(r, g, b) {

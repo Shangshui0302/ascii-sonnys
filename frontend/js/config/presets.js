@@ -115,7 +115,10 @@ export const PRESET_CATEGORIES = [
   { id: 'signal', label: '流场 & 终端' },
 ];
 
-export const STUDIO_PRESETS = [
+// Authoring seeds: the curated deltas, expanded below into complete recipes.
+// `patch` never leaves this module — a shipped preset is a recipe exactly like
+// a user-saved one, carrying the full snapshot of every configurable option.
+const RECIPE_SEEDS = [
   {
     id: 'vector-poster',
     category: 'vector',
@@ -463,3 +466,11 @@ export const STUDIO_PRESETS = [
     },
   },
 ];
+
+// The shipped presets are nothing but built-in recipes: same shape as the ones
+// 「保存当前配方」 writes, with a complete config snapshot per recipe.
+export const BUILTIN_RECIPES = RECIPE_SEEDS.map(({ patch, ...meta }) => ({
+  ...meta,
+  builtin: true,
+  config: { ...DEFAULT_CONFIG, ...patch },
+}));

@@ -227,10 +227,12 @@ sonnys doctor
     ├── styles/                 # 模块化样式表（tokens、landing、studio）
     └── js/
         ├── app.js              # 前端启动入口
-        ├── config/             # api.js（跨源 API 配置）、constants.js、presets.js
-        ├── state/              # store.js（全局状态、DOM 注册表与历史栈）
+        ├── config/             # api.js、constants.js、presets.js（内置配方）、options.js（可配置项规格）
+        ├── state/              # store.js（全局状态与历史栈）、recipes.js（配方读写与快照归一）
         ├── landing/            # ocean-bg.js（WebGL 海浪）与 text-poster.js
         ├── engine/             # glyph-atlas.js、renderer.js 与 worker/（Module Worker）
         ├── ui/                 # router、viewport、controls、styles-panel、library、events
         └── export/             # exporters.js（TXT / ANSI / SVG / HTML 导出器）
 ```
+
+内置预设与用户配方是同一份数据：一个名字加一份完整配置快照。`npm run check` 会校验这条业务不变式——预设只能由可配置项构成，且每个值都能在检查器里精确输入。
